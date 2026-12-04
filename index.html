@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FORMA — Desain & Build Furniture</title>
+  <meta name="theme-color" content="#0F2438" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FORMA" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-180x180.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --forma-navy: #0F2438;
+      --forma-navy-dark: #091724;
+      --forma-gold: #FACC15;
+      --forma-gold-deep: #D97706;
+      --forma-bg: #F6F5F2;
+      --forma-card: #FFFFFF;
+      --forma-ink: #1C1917;
+      --forma-muted: #57534E;
+      --forma-border: #E7E5E4;
+    }
+
+    body {
+      background-color: var(--forma-bg);
+      color: var(--forma-ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 5.5rem;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 1.5rem;
+      }
+    }
+
+    .masonry-grid {
+      column-count: 2;
+      column-gap: 0.85rem;
+    }
+    @media (min-width: 768px) {
+      .masonry-grid {
+        column-count: 3;
+        column-gap: 1.25rem;
+      }
+    }
+    @media (min-width: 1200px) {
+      .masonry-grid {
+        column-count: 4;
+      }
+    }
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 0.9rem;
+    }
+    @media (min-width: 768px) {
+      .masonry-item {
+        margin-bottom: 1.25rem;
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Splashscreen FORMA */
+    #formaSplash {
+      background: linear-gradient(160deg, var(--forma-navy) 0%, var(--forma-navy-dark) 100%);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #formaSplash.splash-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- SPLASHSCREEN PWA FORMA -->
+  <div id="formaSplash" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-6 text-center">
+    <div class="w-24 h-24 rounded-3xl bg-[#0F2438] border-2 border-[#FACC15]/40 shadow-2xl flex items-center justify-center mb-5">
+      <svg viewBox="0 0 512 512" class="w-16 h-16" aria-label="Logo FORMA">
+        <rect x="142" y="122" width="44" height="268" rx="14" fill="#FACC15" />
+        <rect x="142" y="122" width="236" height="44" rx="14" fill="#FACC15" />
+        <rect x="142" y="226" width="174" height="38" rx="12" fill="#FACC15" />
+        <rect x="218" y="294" width="32" height="96" rx="10" fill="#FACC15" />
+        <rect x="314" y="294" width="32" height="96" rx="10" fill="#FACC15" />
+        <rect x="206" y="286" width="152" height="24" rx="8" fill="#FACC15" />
+      </svg>
+    </div>
+    <div class="text-3xl font-black tracking-tight text-[#FACC15]">FORMA</div>
+    <div class="text-sm font-medium text-[#FACC15]/90 mt-1">Desain &amp; Build Furniture</div>
+  </div>
+
+  <!-- HEADER ATAS RINGKAS -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-2.5">
+      <!-- Identitas FORMA -->
+      <button onclick="switchTab('gallery')" class="flex items-center gap-2.5 text-left shrink-0 cursor-pointer">
+        <div class="w-9 h-9 rounded-xl bg-[#0F2438] flex items-center justify-center shadow-xs">
+          <svg viewBox="0 0 512 512" class="w-6 h-6" aria-label="FORMA">
+            <rect x="142" y="122" width="44" height="268" rx="14" fill="#FACC15" />
+            <rect x="142" y="122" width="236" height="44" rx="14" fill="#FACC15" />
+            <rect x="142" y="226" width="174" height="38" rx="12" fill="#FACC15" />
+            <rect x="218" y="294" width="32" height="96" rx="10" fill="#FACC15" />
+            <rect x="314" y="294" width="32" height="96" rx="10" fill="#FACC15" />
+            <rect x="206" y="286" width="152" height="24" rx="8" fill="#FACC15" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <span class="font-extrabold text-base sm:text-lg tracking-tight text-[#0F2438] block">FORMA</span>
+          <span class="text-[10px] text-stone-500 hidden sm:block">Desain &amp; Build Furniture</span>
+        </div>
+      </button>
+
+      <!-- Pencarian Cepat -->
+      <div class="flex-1 max-w-md">
+        <div class="relative">
+          <input
+            id="searchInput"
+            type="text"
+            oninput="renderGallery()"
+            placeholder="Cari model: meja, kursi, rak, kabinet..."
+            class="w-full rounded-full bg-stone-100 border border-stone-200 pl-3.5 pr-8 py-1.5 sm:py-2 text-xs sm:text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#0F2438]/25 focus:bg-white transition"
+          />
+          <span class="absolute right-3 top-1.5 sm:top-2 text-stone-400 text-xs sm:text-sm">⌕</span>
+        </div>
+      </div>
+
+      <!-- Kontrol Kota, Tersimpan & Admin -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <select
+          id="globalCitySelect"
+          onchange="syncCityFromHeader(this.value)"
+          aria-label="Pilih Kota Acuan"
+          class="rounded-full bg-stone-100 hover:bg-stone-200/70 border border-stone-200 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-stone-800 focus:outline-none cursor-pointer"
+        >
+          <option value="solo">Solo (Acuan)</option>
+          <option value="semarang">Semarang</option>
+          <option value="surabaya">Surabaya</option>
+          <option value="jakarta">Jabodetabek</option>
+          <option value="bandung">Bandung</option>
+        </select>
+
+        <button
+          onclick="openSavedModal()"
+          class="rounded-full bg-[#0F2438] hover:bg-[#091724] text-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold flex items-center gap-1 cursor-pointer transition"
+        >
+          <span>Tersimpan</span>
+          <span id="savedCountBadge" class="bg-[#FACC15] text-[#0F2438] text-[10px] font-extrabold px-1.5 rounded-full">0</span>
+        </button>
+
+        <button
+          onclick="openAdminModal()"
+          class="rounded-full bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold cursor-pointer transition"
+          title="Dashboard Admin Koleksi"
+        >
+          Admin
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVIGASI 3 MENU UTAMA (DESKTOP / TABLET) -->
+    <nav class="hidden md:block border-t border-stone-100 bg-white">
+      <div class="max-w-7xl mx-auto px-6 flex items-center gap-6">
+        <button
+          id="tab-desktop-gallery"
+          onclick="switchTab('gallery')"
+          class="py-2.5 text-sm font-bold border-b-2 border-[#0F2438] text-[#0F2438] cursor-pointer transition"
+        >
+          Galeri Lengkap
+        </button>
+        <button
+          id="tab-desktop-estimator"
+          onclick="switchTab('estimator')"
+          class="py-2.5 text-sm font-medium border-b-2 border-transparent text-stone-500 hover:text-stone-900 cursor-pointer transition"
+        >
+          Estimasi
+        </button>
+        <button
+          id="tab-desktop-custom"
+          onclick="switchTab('custom')"
+          class="py-2.5 text-sm font-medium border-b-2 border-transparent text-stone-500 hover:text-stone-900 cursor-pointer transition"
+        >
+          Buat Furniturmu Sendiri
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 py-4 sm:py-6">
+
+    <!-- ========================================================= -->
+    <!-- MENU 1: GALERI LENGKAP (ALA PINTEREST)                    -->
+    <!-- ========================================================= -->
+    <section id="view-gallery" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div>
+          <h1 class="text-lg sm:text-2xl font-extrabold text-[#0F2438]">Galeri Lengkap</h1>
+          <p class="text-xs sm:text-sm text-stone-500">Patokan harga dasar Kota Solo • Klik kartu untuk lihat detail lengkap &amp; hitung estimasi.</p>
+        </div>
+
+        <!-- Filter Kategori -->
+        <div id="categoryChips" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button data-cat="Semua" onclick="setCategory('Semua')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#0F2438] text-[#FACC15] cursor-pointer whitespace-nowrap">Semua</button>
+          <button data-cat="Meja" onclick="setCategory('Meja')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 cursor-pointer whitespace-nowrap">Meja</button>
+          <button data-cat="Kursi" onclick="setCategory('Kursi')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 cursor-pointer whitespace-nowrap">Kursi</button>
+          <button data-cat="Rak" onclick="setCategory('Rak')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 cursor-pointer whitespace-nowrap">Rak</button>
+          <button data-cat="Kabinet" onclick="setCategory('Kabinet')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 cursor-pointer whitespace-nowrap">Kabinet</button>
+        </div>
+      </div>
+
+      <!-- Masonry Feed -->
+      <div id="masonryFeed" class="masonry-grid"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MENU 2: ESTIMASI & KUSTOMISASI LENGKAP                    -->
+    <!-- ========================================================= -->
+    <section id="view-estimator" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-stone-200">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Estimasi &amp; Kustomisasi</span>
+          <h2 id="estModelTitle" class="text-lg sm:text-2xl font-extrabold text-[#0F2438]">Meja Kerja Minimalis Nordik</h2>
+          <p id="estModelSubtitle" class="text-xs sm:text-sm text-stone-500">Sesuaikan ukuran, kota, kualitas, bahan, warna, dan finishing.</p>
+        </div>
+        <button
+          onclick="switchTab('gallery')"
+          class="text-xs font-semibold text-stone-700 bg-white hover:bg-stone-100 border border-stone-200 px-3 py-2 rounded-full cursor-pointer transition"
+        >
+          ← Galeri Lengkap
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- KOLOM KIRI: SKETSA VISUAL & EDIT UKURAN -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-xs space-y-3.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-stone-500 uppercase tracking-wide">Pratinjau Sketsa &amp; Warna</span>
+              <span id="estDimensionPill" class="text-xs font-bold bg-[#0F2438] text-[#FACC15] px-2.5 py-1 rounded-full">
+                120 × 60 × 75 cm
+              </span>
+            </div>
+
+            <div id="dynamicSketchBox" class="rounded-xl bg-stone-100 border border-stone-200 p-3 flex items-center justify-center min-h-[210px]"></div>
+
+            <div class="flex items-center justify-between text-xs text-stone-600 bg-stone-50 rounded-xl px-3 py-2 border border-stone-200/70">
+              <div class="flex items-center gap-2">
+                <span id="previewSwatchDot" class="w-4 h-4 rounded-full border border-stone-400 inline-block"></span>
+                <span>Warna: <strong id="previewColorLabel" class="text-stone-900">Medium Brown</strong></span>
+              </div>
+              <span>Finishing: <strong id="previewFinishLabel" class="text-stone-900">Melamine</strong></span>
+            </div>
+
+            <p id="estFullDescription" class="text-xs sm:text-sm text-stone-600 leading-relaxed"></p>
+          </div>
+
+          <!-- Edit Ukuran -->
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-xs space-y-3.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-stone-900 text-sm sm:text-base">Edit Ukuran (cm)</h3>
+                <p class="text-xs text-stone-500">Perubahan ukuran langsung memperbarui kebutuhan bahan &amp; estimasi.</p>
+              </div>
+              <button
+                onclick="resetDimensions()"
+                class="text-xs font-bold text-[#0F2438] bg-[#FACC15] hover:bg-amber-300 px-3 py-1.5 rounded-lg cursor-pointer transition"
+              >
+                Reset Standar
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="dimLength" class="block text-xs font-semibold text-stone-700 mb-1">Panjang</label>
+                <input id="dimLength" type="number" min="15" max="400" oninput="onDimensionChange()" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-bold text-stone-900" />
+              </div>
+              <div>
+                <label for="dimWidth" class="block text-xs font-semibold text-stone-700 mb-1">Lebar</label>
+                <input id="dimWidth" type="number" min="15" max="250" oninput="onDimensionChange()" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-bold text-stone-900" />
+              </div>
+              <div>
+                <label for="dimHeight" class="block text-xs font-semibold text-stone-700 mb-1">Tinggi</label>
+                <input id="dimHeight" type="number" min="15" max="300" oninput="onDimensionChange()" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-bold text-stone-900" />
+              </div>
+            </div>
+
+            <div id="dimensionNote" class="hidden text-xs rounded-xl px-3 py-2 bg-amber-50 border border-amber-200 text-amber-950"></div>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: KOTA, KUALITAS, BAHAN, WARNA + FINISHING & POP-UP, HASIL ESTIMASI -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-xs space-y-5">
+
+            <!-- Kota, Kualitas & Bahan -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label for="estCity" class="block text-xs font-bold uppercase tracking-wide text-stone-600 mb-1">Kota Acuan</label>
+                <select id="estCity" onchange="syncCityFromEstimator(this.value)" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm font-medium text-stone-800">
+                  <option value="solo">Solo (Patokan 1.0x)</option>
+                  <option value="semarang">Semarang</option>
+                  <option value="surabaya">Surabaya</option>
+                  <option value="jakarta">Jabodetabek</option>
+                  <option value="bandung">Bandung</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="estQuality" class="block text-xs font-bold uppercase tracking-wide text-stone-600 mb-1">Kelas Kualitas</label>
+                <select id="estQuality" onchange="recalculate()" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm font-medium text-stone-800">
+                  <option value="ekonomis">Ekonomis</option>
+                  <option value="standar" selected>Standar</option>
+                  <option value="premium">Premium</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="estMaterial" class="block text-xs font-bold uppercase tracking-wide text-stone-600 mb-1">Bahan Utama</label>
+                <select id="estMaterial" onchange="recalculate()" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-sm font-medium text-stone-800">
+                  <option value="mahoni">Kayu Mahoni Solid</option>
+                  <option value="jati">Kayu Jati Perhutani</option>
+                  <option value="multiplek_hpl">Multiplek + HPL</option>
+                  <option value="kayu_besi">Kombinasi Kayu &amp; Besi</option>
+                </select>
+              </div>
+            </div>
+
+            <hr class="border-stone-100" />
+
+            <!-- Edit Warna & Finishing + Pop-Up -->
+            <div class="space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-bold text-stone-900 text-sm sm:text-base">Edit Warna &amp; Proses Finishing</h3>
+                  <p class="text-xs text-stone-500">Pilih warna dan proses finishing untuk melihat penjelasan kecocokan &amp; hasil.</p>
+                </div>
+                <button
+                  type="button"
+                  onclick="toggleFinishPopup(true)"
+                  class="text-xs font-semibold text-[#0F2438] underline cursor-pointer"
+                >
+                  Info Finishing
+                </button>
+              </div>
+
+              <div>
+                <span class="block text-xs font-semibold text-stone-700 mb-2">Palet Warna</span>
+                <div id="colorPaletteGrid" class="flex flex-wrap items-center gap-2"></div>
+
+                <div class="mt-2.5 flex flex-wrap items-center gap-2.5 bg-stone-50 border border-stone-200 rounded-xl p-2.5">
+                  <label for="customColorPicker" class="flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer">
+                    <input id="customColorPicker" type="color" value="#8B5A2B" oninput="selectCustomColor(this.value)" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+                    <span>Custom Warna</span>
+                  </label>
+                  <input
+                    id="customColorName"
+                    type="text"
+                    oninput="recalculate()"
+                    placeholder="Nama warna custom (misal: Sage Olive)"
+                    class="flex-1 min-w-[160px] rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs text-stone-800"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <span class="block text-xs font-semibold text-stone-700 mb-2">Proses Finishing</span>
+                <div id="finishOptionsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+              </div>
+
+              <!-- Pop-Up Keterangan Warna & Finishing -->
+              <div
+                id="finishInfoPopup"
+                class="rounded-2xl border-2 border-[#0F2438]/25 bg-amber-50/90 p-4 shadow-sm space-y-2"
+              >
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 id="popupTitle" class="text-xs sm:text-sm font-extrabold text-[#0F2438]">Catatan Hasil: Medium Brown + Melamine</h4>
+                    <p id="popupSubtitle" class="text-[11px] font-medium text-amber-900">Kecocokan bahan &amp; karakter permukaan</p>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="toggleFinishPopup(false)"
+                    class="text-stone-500 hover:text-stone-900 text-xs font-bold px-1.5 cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <p id="popupVisualDesc" class="text-xs text-stone-800 leading-relaxed"></p>
+                <p id="popupCompatibilityNote" class="text-xs font-medium text-stone-900 bg-white/85 rounded-xl p-2.5 border border-amber-200"></p>
+                <p id="popupCareCostNote" class="text-xs text-stone-700"></p>
+              </div>
+            </div>
+
+            <hr class="border-stone-100" />
+
+            <!-- Rincian Estimasi Biaya -->
+            <div class="space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-bold text-stone-900 text-sm sm:text-base">Perkiraan Estimasi Biaya</h3>
+                  <p class="text-[11px] text-stone-500">Acuan awal diskusi dengan tukang (berpatokan umum Kota Solo bila belum diubah).</p>
+                </div>
+                <span id="estCityBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-stone-100 text-stone-800">Solo • Standar</span>
+              </div>
+
+              <div class="bg-stone-50 rounded-2xl border border-stone-200 p-4 space-y-2 text-xs sm:text-sm">
+                <div class="flex justify-between text-stone-700">
+                  <span>Bahan Utama (<span id="bomMaterialSummary" class="font-medium text-stone-900">-</span>)</span>
+                  <strong id="costMaterial" class="text-stone-900">Rp0</strong>
+                </div>
+                <div class="flex justify-between text-stone-700">
+                  <span>Finishing &amp; Aksesoris (<span id="bomFinishSummary" class="font-medium text-stone-900">-</span>)</span>
+                  <strong id="costFinishing" class="text-stone-900">Rp0</strong>
+                </div>
+                <div class="flex justify-between text-stone-700">
+                  <span>Jasa Tukang / Pengerjaan</span>
+                  <strong id="costLabor" class="text-stone-900">Rp0</strong>
+                </div>
+                <div class="border-t border-stone-200 pt-3 flex items-baseline justify-between">
+                  <div>
+                    <span class="font-bold text-stone-900 text-sm sm:text-base">Total Estimasi</span>
+                    <p id="estRangeText" class="text-[11px] text-stone-500">Kisaran lapangan: Rp0 – Rp0</p>
+                  </div>
+                  <div id="costTotal" class="text-lg sm:text-2xl font-black text-[#0F2438]">Rp0</div>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-[#0F2438] text-white p-3 text-xs space-y-1">
+                <div class="font-bold text-[#FACC15]">Ringkasan Spesifikasi untuk Tukang:</div>
+                <p id="summaryForArtisan" class="text-stone-100 leading-relaxed"></p>
+              </div>
+
+              <div class="flex flex-wrap gap-2.5">
+                <button
+                  type="button"
+                  onclick="saveCurrentEstimate()"
+                  class="flex-1 min-w-[140px] rounded-xl bg-[#0F2438] hover:bg-[#091724] text-[#FACC15] font-bold py-2.5 px-4 text-xs sm:text-sm cursor-pointer transition"
+                >
+                  Simpan Estimasi
+                </button>
+                <button
+                  type="button"
+                  onclick="copySummaryToClipboard()"
+                  class="flex-1 min-w-[140px] rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-4 text-xs sm:text-sm cursor-pointer transition"
+                >
+                  Salin Ringkasan
+                </button>
+              </div>
+              <p id="actionFeedback" class="text-xs font-semibold text-emerald-700 h-4"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MENU 3: BUAT FURNITURMU SENDIRI                          -->
+    <!-- ========================================================= -->
+    <section id="view-custom" class="hidden max-w-4xl mx-auto space-y-4">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Buat Furniturmu Sendiri</span>
+        <h2 class="text-lg sm:text-2xl font-extrabold text-[#0F2438]">Unggah Foto Referensi atau Ide Custom</h2>
+        <p class="text-xs sm:text-sm text-stone-500">Masukkan foto contoh dan perkiraan ukuran, lalu lanjutkan ke kalkulator estimasi.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 bg-white rounded-2xl border border-stone-200 p-4 sm:p-6 shadow-xs">
+        <div class="space-y-3">
+          <label class="block text-xs font-bold uppercase tracking-wide text-stone-700">Foto Referensi</label>
+          <div
+            onclick="document.getElementById('customPhotoInput').click()"
+            class="border-2 border-dashed border-stone-300 hover:border-[#0F2438] rounded-2xl p-4 text-center cursor-pointer transition bg-stone-50 min-h-[210px] flex flex-col items-center justify-center"
+          >
+            <img id="customPhotoPreview" src="" alt="Pratinjau foto custom" class="hidden max-h-48 rounded-xl object-cover mb-2" />
+            <div id="customUploadPlaceholder" class="space-y-1">
+              <div class="text-2xl font-bold text-[#0F2438]">+</div>
+              <p class="text-xs sm:text-sm font-bold text-stone-800">Pilih foto inspirasi furnitur</p>
+              <p class="text-[11px] text-stone-500">JPG / PNG dari galeri HP</p>
+            </div>
+          </div>
+          <input id="customPhotoInput" type="file" accept="image/*" onchange="handleCustomPhoto(event)" class="hidden" />
+        </div>
+
+        <div class="space-y-3.5">
+          <div>
+            <label for="customTitle" class="block text-xs font-semibold text-stone-700 mb-1">Nama Model Custom</label>
+            <input id="customTitle" type="text" placeholder="Contoh: Meja Belajar Sudut Minimalis" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+          </div>
+
+          <div>
+            <label for="customCategory" class="block text-xs font-semibold text-stone-700 mb-1">Kategori</label>
+            <select id="customCategory" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
+              <option value="Meja">Meja</option>
+              <option value="Kursi">Kursi</option>
+              <option value="Rak">Rak</option>
+              <option value="Kabinet">Kabinet</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="customL" class="block text-xs font-semibold text-stone-700 mb-1">Panjang (cm)</label>
+              <input id="customL" type="number" value="110" min="15" max="400" class="w-full rounded-xl border border-stone-300 px-2.5 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="customW" class="block text-xs font-semibold text-stone-700 mb-1">Lebar (cm)</label>
+              <input id="customW" type="number" value="55" min="15" max="250" class="w-full rounded-xl border border-stone-300 px-2.5 py-2 text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="customH" class="block text-xs font-semibold text-stone-700 mb-1">Tinggi (cm)</label>
+              <input id="customH" type="number" value="45" min="15" max="300" class="w-full rounded-xl border border-stone-300 px-2.5 py-2 text-sm font-semibold" />
+            </div>
+          </div>
+
+          <div>
+            <label for="customNotes" class="block text-xs font-semibold text-stone-700 mb-1">Catatan Bentuk &amp; Detail</label>
+            <textarea id="customNotes" rows="3" placeholder="Jelaskan model, laci, rak tambahan, atau gaya yang diinginkan..." class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"></textarea>
+          </div>
+
+          <button
+            type="button"
+            onclick="sendCustomToEstimator()"
+            class="w-full rounded-xl bg-[#0F2438] hover:bg-[#091724] text-[#FACC15] font-bold py-3 px-4 text-sm cursor-pointer transition"
+          >
+            Lanjut ke Estimasi →
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FLOATING BOTTOM BAR UNTUK LAYAR HP (ALA PINTEREST) -->
+  <div class="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 bg-[#0F2438]/95 backdrop-blur border border-white/15 rounded-full px-3 py-2 shadow-2xl flex items-center gap-2">
+    <button
+      id="tab-mobile-gallery"
+      onclick="switchTab('gallery')"
+      class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-[#FACC15] text-[#0F2438] cursor-pointer transition"
+    >
+      <span>Galeri</span>
+    </button>
+    <button
+      id="tab-mobile-estimator"
+      onclick="switchTab('estimator')"
+      class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-white/85 hover:text-white cursor-pointer transition"
+    >
+      <span>Estimasi</span>
+    </button>
+    <button
+      id="tab-mobile-custom"
+      onclick="switchTab('custom')"
+      class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-white/85 hover:text-white cursor-pointer transition"
+    >
+      <span>Buat Sendiri</span>
+    </button>
+  </div>
+
+  <!-- MODAL DETAIL PRODUK (GAMBAR + DESKRIPSI LENGKAP SAAT KARTU DIKLIK) -->
+  <div id="pinDetailModal" class="fixed inset-0 z-40 hidden bg-stone-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200">
+      <div class="sticky top-0 bg-white/95 backdrop-blur border-b border-stone-100 px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <span id="modalCatBadge" class="text-[10px] font-bold uppercase tracking-wider text-[#0F2438] bg-[#FACC15] px-2.5 py-0.5 rounded-full">Kategori</span>
+          <h3 id="modalTitle" class="text-base sm:text-xl font-extrabold text-[#0F2438] mt-1">Judul Model</h3>
+        </div>
+        <button onclick="closePinModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="modalVisualBox" class="rounded-2xl bg-stone-100 border border-stone-200 p-3 flex items-center justify-center min-h-[210px]"></div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wide text-stone-500">Deskripsi Lengkap</h4>
+          <p id="modalFullDesc" class="text-xs sm:text-sm text-stone-700 leading-relaxed mt-1"></p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 bg-stone-50 rounded-2xl p-3.5 border border-stone-200/80 text-xs">
+          <div>
+            <span class="text-stone-500 block">Ukuran Standar</span>
+            <strong id="modalDims" class="text-stone-900 text-sm">-</strong>
+          </div>
+          <div>
+            <span class="text-stone-500 block">Penempatan</span>
+            <strong id="modalRoom" class="text-stone-900 text-sm">-</strong>
+          </div>
+          <div>
+            <span class="text-stone-500 block">Material &amp; Finishing</span>
+            <strong id="modalMat" class="text-stone-900">-</strong>
+          </div>
+          <div>
+            <span class="text-stone-500 block">Estimasi Awal</span>
+            <strong id="modalPrice" class="text-[#0F2438] text-sm">-</strong>
+          </div>
+        </div>
+
+        <button
+          id="modalCustomizeBtn"
+          class="w-full rounded-xl bg-[#0F2438] hover:bg-[#091724] text-[#FACC15] font-bold py-3 px-4 text-sm cursor-pointer transition"
+        >
+          Sesuaikan Ukuran, Warna &amp; Hitung Estimasi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PROYEK TERSIMPAN -->
+  <div id="savedModal" class="fixed inset-0 z-40 hidden bg-stone-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl border border-stone-200 p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-[#0F2438]">Estimasi Tersimpan</h3>
+          <p class="text-xs text-stone-500">Daftar estimasi yang disimpan di perangkat/akun Anda.</p>
+        </div>
+        <button onclick="closeSavedModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="savedListContainer" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DASHBOARD ADMIN (TAMBAH, EDIT & UPLOAD KOLEKSI KE HOME) -->
+  <div id="adminModal" class="fixed inset-0 z-40 hidden bg-stone-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200 p-5 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Dashboard Admin FORMA</span>
+          <h3 class="text-lg font-extrabold text-[#0F2438] mt-1">Tambah, Edit &amp; Upload Koleksi ke Galeri Home</h3>
+        </div>
+        <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <!-- Koneksi Supabase Opsional di Admin -->
+      <div class="rounded-2xl bg-stone-50 border border-stone-200 p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-[#0F2438]">Koneksi Supabase (Auth, Database &amp; Storage)</span>
+          <span id="supabaseStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-700">Mode Lokal / Siap Sambung</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="sbUrlInput" type="text" placeholder="Supabase Project URL (https://xxx.supabase.co)" class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+          <input id="sbKeyInput" type="password" placeholder="Supabase Anon Public Key" class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-2">
+            <input id="sbAdminEmail" type="email" placeholder="Email Admin Supabase" class="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs" />
+            <input id="sbAdminPass" type="password" placeholder="Password" class="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-xs" />
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="saveSupabaseConfigAndSignIn()" class="rounded-xl bg-[#0F2438] text-[#FACC15] text-xs font-bold px-3.5 py-2 cursor-pointer">
+              Simpan &amp; Masuk
+            </button>
+            <button type="button" onclick="loadModelsFromSupabase()" class="rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-800 text-xs font-semibold px-3 py-2 cursor-pointer">
+              Muat dari DB
+            </button>
+          </div>
+        </div>
+        <p id="adminAuthStatus" class="text-xs text-stone-600"></p>
+      </div>
+
+      <!-- Form Tambah / Edit Koleksi -->
+      <form id="adminCollectionForm" onsubmit="handleAdminSaveCollection(event)" class="space-y-3.5">
+        <input type="hidden" id="adminEditId" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="adminName" class="block text-xs font-semibold text-stone-700 mb-1">Nama Koleksi Furnitur</label>
+            <input id="adminName" type="text" required placeholder="Contoh: Meja Makan Kayu Jati 4 Kursi" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="adminCategory" class="block text-xs font-semibold text-stone-700 mb-1">Kategori</label>
+            <select id="adminCategory" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
+              <option value="Meja">Meja</option>
+              <option value="Kursi">Kursi</option>
+              <option value="Rak">Rak</option>
+              <option value="Kabinet">Kabinet</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="adminLength" class="block text-xs font-semibold text-stone-700 mb-1">Panjang (cm)</label>
+            <input id="adminLength" type="number" value="120" min="15" max="400" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-semibold" />
+          </div>
+          <div>
+            <label for="adminWidth" class="block text-xs font-semibold text-stone-700 mb-1">Lebar (cm)</label>
+            <input id="adminWidth" type="number" value="60" min="15" max="250" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-semibold" />
+          </div>
+          <div>
+            <label for="adminHeight" class="block text-xs font-semibold text-stone-700 mb-1">Tinggi (cm)</label>
+            <input id="adminHeight" type="number" value="75" min="15" max="300" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm font-semibold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="adminRoom" class="block text-xs font-semibold text-stone-700 mb-1">Rekomendasi Ruang</label>
+            <input id="adminRoom" type="text" value="Ruang Keluarga" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="adminMaterial" class="block text-xs font-semibold text-stone-700 mb-1">Bahan Bawaan</label>
+            <select id="adminMaterial" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
+              <option value="mahoni">Kayu Mahoni Solid</option>
+              <option value="jati">Kayu Jati Perhutani</option>
+              <option value="multiplek_hpl">Multiplek + HPL</option>
+              <option value="kayu_besi">Kombinasi Kayu &amp; Besi</option>
+            </select>
+          </div>
+          <div>
+            <label for="adminFinish" class="block text-xs font-semibold text-stone-700 mb-1">Finishing Bawaan</label>
+            <select id="adminFinish" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
+              <option value="melamine">Melamine</option>
+              <option value="plitur">Plitur</option>
+              <option value="duco">Duco</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="adminShortDesc" class="block text-xs font-semibold text-stone-700 mb-1">Deskripsi Singkat (Tampil di Kartu Galeri Home)</label>
+          <input id="adminShortDesc" type="text" required placeholder="Ringkasan 1-2 kalimat untuk kartu galeri..." class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+        </div>
+
+        <div>
+          <label for="adminFullDesc" class="block text-xs font-semibold text-stone-700 mb-1">Deskripsi Lengkap (Tampil Saat Kartu Produk Diklik)</label>
+          <textarea id="adminFullDesc" rows="3" required placeholder="Penjelasan detail desain, fungsi ruang, karakter bahan, dan keunggulan produk..." class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+          <div>
+            <label for="adminImageFile" class="block text-xs font-semibold text-stone-700 mb-1">Upload Gambar Produk / Mockup</label>
+            <input id="adminImageFile" type="file" accept="image/*" onchange="handleAdminImagePreview(event)" class="w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#0F2438] file:text-[#FACC15] cursor-pointer" />
+          </div>
+          <div class="flex items-center gap-3">
+            <img id="adminImagePreview" src="" alt="Preview gambar admin" class="hidden w-16 h-16 rounded-xl object-cover border border-stone-200" />
+            <span id="adminImageStatus" class="text-xs text-stone-500">Jika kosong, memakai sketsa otomatis FORMA.</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <button type="submit" class="rounded-xl bg-[#0F2438] hover:bg-[#091724] text-[#FACC15] font-bold px-5 py-2.5 text-sm cursor-pointer">
+            Upload &amp; Tampilkan ke Home
+          </button>
+          <button type="button" onclick="resetAdminForm()" class="rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold px-4 py-2.5 text-sm cursor-pointer">
+            Bersihkan Form
+          </button>
+        </div>
+      </form>
+
+      <!-- Daftar Koleksi Aktif di Galeri -->
+      <div class="border-t border-stone-200 pt-4 space-y-2.5">
+        <h4 class="text-xs font-bold uppercase tracking-wide text-stone-600">Koleksi Aktif di Halaman Home</h4>
+        <div id="adminCollectionList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI SUPABASE (AUTH, DATABASE & STORAGE)
+    // =========================================================================
+    const DEFAULT_SUPABASE_URL = "";
+    const DEFAULT_SUPABASE_ANON_KEY = "";
+    const STORAGE_BUCKET = "furniture-images";
+
+    let supabaseClient = null;
+    let currentSupabaseUser = null;
+
+    function initSupabaseClient() {
+      const savedUrl = localStorage.getItem("forma_sb_url") || DEFAULT_SUPABASE_URL;
+      const savedKey = localStorage.getItem("forma_sb_key") || DEFAULT_SUPABASE_ANON_KEY;
+      document.getElementById("sbUrlInput").value = savedUrl;
+      document.getElementById("sbKeyInput").value = savedKey;
+
+      if (savedUrl && savedKey && window.supabase) {
+        supabaseClient = window.supabase.createClient(savedUrl, savedKey);
+        document.getElementById("supabaseStatusBadge").textContent = "Supabase Terhubung";
+        document.getElementById("supabaseStatusBadge").className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        supabaseClient.auth.getSession().then(({ data }) => {
+          currentSupabaseUser = data?.session?.user || null;
+          updateAdminAuthLabel();
+        });
+      }
+    }
+
+    function updateAdminAuthLabel() {
+      const el = document.getElementById("adminAuthStatus");
+      if (currentSupabaseUser) {
+        el.textContent = `Masuk sebagai admin: ${currentSupabaseUser.email}`;
+      } else {
+        el.textContent = "Belum login Supabase Auth — penyimpanan berjalan di browser, atau masukkan kredensial admin untuk sinkron ke Supabase.";
+      }
+    }
+
+    async function saveSupabaseConfigAndSignIn() {
+      const url = document.getElementById("sbUrlInput").value.trim();
+      const key = document.getElementById("sbKeyInput").value.trim();
+      const email = document.getElementById("sbAdminEmail").value.trim();
+      const password = document.getElementById("sbAdminPass").value;
+
+      if (!url || !key) {
+        document.getElementById("adminAuthStatus").textContent = "Isi Supabase Project URL dan Anon Key terlebih dahulu.";
+        return;
+      }
+
+      localStorage.setItem("forma_sb_url", url);
+      localStorage.setItem("forma_sb_key", key);
+      initSupabaseClient();
+
+      if (supabaseClient && email && password) {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          document.getElementById("adminAuthStatus").textContent = "Gagal login: " + error.message;
+        } else {
+          currentSupabaseUser = data.user;
+          updateAdminAuthLabel();
+          await loadModelsFromSupabase();
+        }
+      }
+    }
+
+    // =========================================================================
+    // PATOKAN HARGA KOTA SOLO (INDEKS 1.00) & DATA MASTER
+    // =========================================================================
+    const CITIES = {
+      solo:     { name: "Solo",        materialFactor: 1.00, laborFactor: 1.00 },
+      semarang: { name: "Semarang",    materialFactor: 1.04, laborFactor: 1.06 },
+      surabaya: { name: "Surabaya",    materialFactor: 1.08, laborFactor: 1.15 },
+      jakarta:  { name: "Jabodetabek", materialFactor: 1.12, laborFactor: 1.28 },
+      bandung:  { name: "Bandung",     materialFactor: 1.06, laborFactor: 1.12 }
+    };
+
+    const QUALITIES = {
+      ekonomis: { name: "Ekonomis", factor: 0.84, laborFactor: 0.90 },
+      standar:  { name: "Standar",  factor: 1.00, laborFactor: 1.00 },
+      premium:  { name: "Premium",  factor: 1.28, laborFactor: 1.22 }
+    };
+
+    const MATERIALS = {
+      mahoni:        { name: "Kayu Mahoni Solid",      areaCostPerM2: 420000, frameCostPerM: 65000, baseLabor: 260000, accessoryCost: 65000 },
+      jati:          { name: "Kayu Jati Perhutani",    areaCostPerM2: 680000, frameCostPerM: 95000, baseLabor: 340000, accessoryCost: 75000 },
+      multiplek_hpl: { name: "Multiplek + HPL",        areaCostPerM2: 360000, frameCostPerM: 50000, baseLabor: 240000, accessoryCost: 85000 },
+      kayu_besi:     { name: "Kombinasi Kayu & Besi",  areaCostPerM2: 390000, frameCostPerM: 88000, baseLabor: 295000, accessoryCost: 70000 }
+    };
+
+    const COLOR_PALETTE = [
+      { id: "natural",      label: "Natural",      hex: "#D6B485", isSolidPaint: false },
+      { id: "brown",        label: "Brown",        hex: "#8C5828", isSolidPaint: false },
+      { id: "medium_brown", label: "Medium Brown", hex: "#A46A32", isSolidPaint: false },
+      { id: "black_brown",  label: "Black Brown",  hex: "#3E2723", isSolidPaint: false },
+      { id: "white",        label: "White",        hex: "#F5F5F4", isSolidPaint: true  },
+      { id: "black",        label: "Black",        hex: "#262626", isSolidPaint: true  }
+    ];
+
+    const FINISH_OPTIONS = {
+      plitur: {
+        id: "plitur",
+        name: "Plitur",
+        tag: "Serat Alami",
+        costPerM2: 85000,
+        laborFactor: 0.95,
+        visualDesc: "Menghasilkan kilap hangat klasik dengan tampilan serat alami kayu yang masih terlihat.",
+        woodAdvice: "Cocok untuk kayu solid seperti Mahoni maupun Jati agar serat alaminya tetap tampil.",
+        solidColorWarning: "Kurang pas untuk warna solid pekat seperti White atau Black karena karakter plitur lebih menonjolkan serat alami daripada menutup rata.",
+        careCostNote: "Biaya ekonomis dan mudah disentuh ulang, dengan ketahanan gores ringan."
+      },
+      melamine: {
+        id: "melamine",
+        name: "Melamine",
+        tag: "Halus & Praktis",
+        costPerM2: 125000,
+        laborFactor: 1.05,
+        visualDesc: "Memberi lapisan pelindung yang lebih rata, halus, dan tahan gores ringan untuk pemakaian harian.",
+        woodAdvice: "Cocok untuk kayu solid maupun panel kayu yang menginginkan hasil rapi dan mudah dibersihkan.",
+        solidColorWarning: "Untuk warna solid putih atau hitam yang sangat rata, lapisan Duco biasanya memberi hasil penutupan yang lebih seragam.",
+        careCostNote: "Biaya menengah dengan ketahanan permukaan yang seimbang untuk pemakaian sehari-hari."
+      },
+      duco: {
+        id: "duco",
+        name: "Duco",
+        tag: "Warna Solid Rata",
+        costPerM2: 165000,
+        laborFactor: 1.18,
+        visualDesc: "Menutup permukaan secara merata dengan warna solid bersih bergaya modern minimalis.",
+        woodAdvice: "Sangat sesuai untuk warna White, Black, maupun Custom Warna agar hasilnya rata tanpa belang serat.",
+        solidColorWarning: "Jika memilih warna bernuansa kayu dan ingin serat kayunya menonjol, Plitur atau Melamine lebih disarankan.",
+        careCostNote: "Memerlukan tahap amplas dan dempul lebih teliti sehingga biaya lebih tinggi dengan hasil warna solid yang rapi."
+      }
+    };
+
+    const DEFAULT_MODELS = [
+      {
+        id: "meja-kerja-nordik",
+        name: "Meja Kerja Minimalis Nordik",
+        category: "Meja",
+        aspectHeight: "h-48 sm:h-60",
+        length: 120,
+        width: 60,
+        height: 75,
+        room: "Ruang Kerja / Kamar",
+        defaultMaterial: "mahoni",
+        defaultFinish: "melamine",
+        defaultColor: "medium_brown",
+        imageUrl: "",
+        shortDesc: "Meja kerja ramping dengan proporsi ergonomis untuk laptop dan ruang minimalis.",
+        fullDesc: "Dirancang dengan garis bersih bergaya Nordik untuk menunjang kerja harian, belajar, atau sudut kreatif di rumah. Kaki ramping memberi kesan ruang lebih lega serta mudah dipadukan dengan kursi minimalis.",
+        baseFactor: 1.0
+      },
+      {
+        id: "kursi-makan-kafe",
+        name: "Kursi Makan & Kafe Minimalis",
+        category: "Kursi",
+        aspectHeight: "h-56 sm:h-72",
+        length: 48,
+        width: 46,
+        height: 80,
+        room: "Ruang Makan / Kafe",
+        defaultMaterial: "kayu_besi",
+        defaultFinish: "plitur",
+        defaultColor: "brown",
+        imageUrl: "",
+        shortDesc: "Kursi modern kasual yang nyaman untuk meja makan rumah maupun area kafe.",
+        fullDesc: "Menghadirkan kenyamanan duduk jangka panjang berkat sandaran yang pas dengan proporsi tubuh. Cocok dipadukan dengan meja makan kayu atau meja tamu kafe bergaya hangat dan modern.",
+        baseFactor: 0.72
+      },
+      {
+        id: "rak-display-terbuka",
+        name: "Rak Buku & Display 4 Tingkat",
+        category: "Rak",
+        aspectHeight: "h-60 sm:h-80",
+        length: 90,
+        width: 35,
+        height: 150,
+        room: "Ruang Keluarga / Sudut Baca",
+        defaultMaterial: "kayu_besi",
+        defaultFinish: "melamine",
+        defaultColor: "natural",
+        imageUrl: "",
+        shortDesc: "Rak terbuka 4 tingkat untuk buku, tanaman, dan dekorasi tanpa membuat ruangan sempit.",
+        fullDesc: "Struktur terbuka memungkinkan cahaya mengalir bebas sehingga ruangan tetap terasa lapang. Ideal untuk menata koleksi buku, arsip ringan, dan aksen dekoratif di ruang keluarga atau ruang kerja.",
+        baseFactor: 1.15
+      },
+      {
+        id: "credenza-tv-modern",
+        name: "Credenza & Meja TV Minimalis",
+        category: "Kabinet",
+        aspectHeight: "h-44 sm:h-56",
+        length: 160,
+        width: 40,
+        height: 50,
+        room: "Ruang Tamu / Keluarga",
+        defaultMaterial: "multiplek_hpl",
+        defaultFinish: "duco",
+        defaultColor: "white",
+        imageUrl: "",
+        shortDesc: "Kabinet TV rendah memanjang dengan penyimpanan rapi untuk ruang tamu modern.",
+        fullDesc: "Proporsi horizontal rendah memberikan kesan tenang dan modern di area TV. Menyediakan ruang penyimpanan tertutup agar perangkat dan kabel tidak terlihat berantakan.",
+        baseFactor: 1.25
+      },
+      {
+        id: "coffee-table-tamu",
+        name: "Coffee Table Ruang Tamu",
+        category: "Meja",
+        aspectHeight: "h-44 sm:h-52",
+        length: 95,
+        width: 55,
+        height: 42,
+        room: "Area Sofa Ruang Tamu",
+        defaultMaterial: "jati",
+        defaultFinish: "plitur",
+        defaultColor: "black_brown",
+        imageUrl: "",
+        shortDesc: "Meja tamu proporsional di depan sofa dengan nuansa kayu gelap yang berkarakter.",
+        fullDesc: "Ketinggian meja disesuaikan agar nyaman dijangkau dari posisi duduk sofa. Memberi titik fokus hangat di ruang tamu sekaligus memudahkan penyajian suguhan harian.",
+        baseFactor: 0.88
+      },
+      {
+        id: "sideboard-penyimpanan",
+        name: "Sideboard Ramping Serbaguna",
+        category: "Kabinet",
+        aspectHeight: "h-56 sm:h-68",
+        length: 130,
+        width: 38,
+        height: 82,
+        room: "Ruang Makan / Foyer",
+        defaultMaterial: "multiplek_hpl",
+        defaultFinish: "duco",
+        defaultColor: "black",
+        imageUrl: "",
+        shortDesc: "Kabinet ramping untuk menyimpan perlengkapan makan atau barang rumah tangga.",
+        fullDesc: "Desain ramping memudahkan penempatan di sepanjang dinding ruang makan, lorong, atau foyer tanpa memakan banyak kedalaman ruang, menjaga area rumah tetap tertata rapi.",
+        baseFactor: 1.20
+      }
+    ];
+
+    // =========================================================================
+    // STATE APLIKASI
+    // =========================================================================
+    const state = {
+      activeTab: "gallery",
+      selectedCategory: "Semua",
+      city: "solo",
+      quality: "standar",
+      material: "mahoni",
+      colorId: "medium_brown",
+      customHex: "#8B5A2B",
+      isCustomColor: false,
+      finishId: "melamine",
+      models: JSON.parse(localStorage.getItem("forma_gallery_models") || "null") || [...DEFAULT_MODELS],
+      currentModel: null,
+      customPhotoDataUrl: "",
+      adminUploadedImageUrl: "",
+      savedEstimates: JSON.parse(localStorage.getItem("forma_saved_estimates") || "[]")
+    };
+    state.currentModel = { ...state.models[0] };
+
+    function persistModels() {
+      localStorage.setItem("forma_gallery_models", JSON.stringify(state.models));
+    }
+
+    // =========================================================================
+    // UTILITAS FORMAT & SKETSA
+    // =========================================================================
+    function formatRupiah(amount) {
+      return "Rp" + Math.round(amount).toLocaleString("id-ID");
+    }
+
+    function getActiveColorInfo() {
+      if (state.isCustomColor) {
+        const customName = document.getElementById("customColorName")?.value.trim() || `Custom (${state.customHex})`;
+        return { id: "custom", label: customName, hex: state.customHex, isSolidPaint: false, isCustom: true };
+      }
+      return COLOR_PALETTE.find(c => c.id === state.colorId) || COLOR_PALETTE[2];
+    }
+
+    function buildSketchSVG(model, dims, colorHex, finishId, compact = false) {
+      const finishStroke = finishId === "duco" ? "#334155" : "#78350F";
+      return `
+        <svg viewBox="0 0 320 180" class="w-full ${compact ? "h-32 sm:h-40" : "h-44 sm:h-52"} select-none" role="img" aria-label="Sketsa ${model.name}">
+          <defs>
+            <pattern id="formaGrid" width="16" height="16" patternUnits="userSpaceOnUse">
+              <path d="M 16 0 L 0 0 0 16" fill="none" stroke="#E7E5E4" stroke-width="0.6"/>
+            </pattern>
+          </defs>
+          <rect width="320" height="180" rx="12" fill="url(#formaGrid)" />
+          <line x1="36" y1="146" x2="284" y2="146" stroke="#A8A29E" stroke-width="1.5" stroke-dasharray="4 3" />
+          <rect x="72" y="96" width="10" height="50" rx="2" fill="#0F2438" />
+          <rect x="238" y="96" width="10" height="50" rx="2" fill="#0F2438" />
+          <line x1="77" y1="128" x2="243" y2="128" stroke="#64748B" stroke-width="3" />
+          <rect x="56" y="76" width="208" height="20" rx="4" fill="${colorHex}" stroke="${finishStroke}" stroke-width="2" />
+          ${model.category === "Rak" ? `
+            <rect x="64" y="42" width="192" height="10" rx="2" fill="${colorHex}" stroke="${finishStroke}" stroke-width="1.5" />
+            <line x1="72" y1="42" x2="72" y2="146" stroke="#0F2438" stroke-width="2.5" />
+            <line x1="248" y1="42" x2="248" y2="146" stroke="#0F2438" stroke-width="2.5" />
+          ` : model.category === "Kursi" ? `
+            <rect x="66" y="34" width="14" height="62" rx="3" fill="${colorHex}" stroke="${finishStroke}" stroke-width="1.8" />
+          ` : model.category === "Kabinet" ? `
+            <rect x="64" y="96" width="192" height="36" rx="3" fill="${colorHex}" fill-opacity="0.8" stroke="${finishStroke}" stroke-width="1.5" />
+            <line x1="160" y1="96" x2="160" y2="132" stroke="${finishStroke}" stroke-width="1.5" />
+          ` : `
+            <rect x="86" y="96" width="148" height="22" rx="2" fill="${colorHex}" fill-opacity="0.45" stroke="${finishStroke}" stroke-width="1.2" />
+          `}
+          <text x="160" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="#0F2438">
+            P ${dims.length} cm × L ${dims.width} cm
+          </text>
+          <text x="278" y="114" text-anchor="middle" font-size="10" font-weight="600" fill="#57534E">
+            T ${dims.height}
+          </text>
+        </svg>
+      `;
+    }
+
+    function renderVisualOrPhoto(model, dims, colorHex, finishId, compact = false) {
+      if (model.imageUrl) {
+        return `<img src="${model.imageUrl}" alt="${model.name}" class="w-full h-full object-cover rounded-xl" />`;
+      }
+      return buildSketchSVG(model, dims, colorHex, finishId, compact);
+    }
+
+    // =========================================================================
+    // NAVIGASI 3 MENU UTAMA (DESKTOP + FLOATING MOBILE BAR)
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      ["gallery", "estimator", "custom"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tabName);
+
+        const deskBtn = document.getElementById(`tab-desktop-${t}`);
+        if (deskBtn) {
+          deskBtn.className = t === tabName
+            ? "py-2.5 text-sm font-bold border-b-2 border-[#0F2438] text-[#0F2438] cursor-pointer transition"
+            : "py-2.5 text-sm font-medium border-b-2 border-transparent text-stone-500 hover:text-stone-900 cursor-pointer transition";
+        }
+
+        const mobBtn = document.getElementById(`tab-mobile-${t}`);
+        if (mobBtn) {
+          mobBtn.className = t === tabName
+            ? "flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-[#FACC15] text-[#0F2438] cursor-pointer transition"
+            : "flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-white/85 hover:text-white cursor-pointer transition";
+        }
+      });
+
+      if (tabName === "estimator") {
+        recalculate();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function syncCityFromHeader(cityKey) {
+      state.city = cityKey;
+      document.getElementById("estCity").value = cityKey;
+      renderGallery();
+      if (state.activeTab === "estimator") recalculate();
+    }
+
+    function syncCityFromEstimator(cityKey) {
+      state.city = cityKey;
+      document.getElementById("globalCitySelect").value = cityKey;
+      renderGallery();
+      recalculate();
+    }
+
+    // =========================================================================
+    // KALKULASI ESTIMASI (PATOKAN SOLO SEBAGAI DASAR)
+    // =========================================================================
+    function computeEstimateForConfig(model, dims, cityKey, qualityKey, materialKey, finishId) {
+      const city = CITIES[cityKey] || CITIES.solo;
+      const qual = QUALITIES[qualityKey] || QUALITIES.standar;
+      const mat = MATERIALS[materialKey] || MATERIALS.mahoni;
+      const fin = FINISH_OPTIONS[finishId] || FINISH_OPTIONS.melamine;
+
+      const lM = Math.max(0.15, dims.length / 100);
+      const wM = Math.max(0.15, dims.width / 100);
+      const hM = Math.max(0.15, dims.height / 100);
+
+      const areaM2 = (lM * wM + lM * hM * 0.45) * 1.15 * (model.baseFactor || 1);
+      const frameLenM = (lM * 2 + wM * 2 + hM * 4) * 1.12;
+
+      const materialCost = (areaM2 * mat.areaCostPerM2 + frameLenM * mat.frameCostPerM)
+        * city.materialFactor * qual.factor;
+      const finishCost = (areaM2 * fin.costPerM2 + mat.accessoryCost)
+        * city.materialFactor * qual.factor;
+      const laborCost = mat.baseLabor
+        * city.laborFactor * qual.laborFactor * fin.laborFactor
+        * (0.75 + areaM2 * 0.25);
+
+      const total = materialCost + finishCost + laborCost;
+      return {
+        areaM2: Number(areaM2.toFixed(2)),
+        materialCost,
+        finishCost,
+        laborCost,
+        total,
+        lowRange: total * 0.92,
+        highRange: total * 1.12
+      };
+    }
+
+    // =========================================================================
+    // GALERI LENGKAP (DESKRIPSI SINGKAT DI KARTU, LENGKAP SAAT DIKLIK)
+    // =========================================================================
+    function setCategory(cat) {
+      state.selectedCategory = cat;
+      document.querySelectorAll(".cat-btn").forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? "cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#0F2438] text-[#FACC15] cursor-pointer whitespace-nowrap"
+          : "cat-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 cursor-pointer whitespace-nowrap";
+      });
+      renderGallery();
+    }
+
+    function renderGallery() {
+      const q = (document.getElementById("searchInput")?.value || "").toLowerCase().trim();
+      const feed = document.getElementById("masonryFeed");
+
+      const filtered = state.models.filter(item => {
+        const matchCat = state.selectedCategory === "Semua" || item.category === state.selectedCategory;
+        const matchText = !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q) ||
+          (item.shortDesc || "").toLowerCase().includes(q) ||
+          (item.fullDesc || "").toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      if (!filtered.length) {
+        feed.innerHTML = `<div class="col-span-full bg-white border border-stone-200 rounded-2xl p-8 text-center text-sm text-stone-500">Belum ada koleksi yang sesuai dengan filter.</div>`;
+        return;
+      }
+
+      feed.innerHTML = filtered.map(model => {
+        const colorObj = COLOR_PALETTE.find(c => c.id === model.defaultColor) || COLOR_PALETTE[2];
+        const est = computeEstimateForConfig(
+          model,
+          { length: model.length, width: model.width, height: model.height },
+          state.city,
+          "standar",
+          model.defaultMaterial,
+          model.defaultFinish
+        );
+
+        return `
+          <article
+            onclick="openPinModal('${model.id}')"
+            class="masonry-item bg-white rounded-2xl border border-stone-200/90 hover:border-[#0F2438]/40 overflow-hidden shadow-xs hover:shadow-md transition cursor-pointer group"
+          >
+            <div class="bg-stone-100 ${model.imageUrl ? model.aspectHeight : "p-2.5 flex items-center justify-center " + model.aspectHeight} overflow-hidden">
+              ${renderVisualOrPhoto(model, { length: model.length, width: model.width, height: model.height }, colorObj.hex, model.defaultFinish, true)}
+            </div>
+            <div class="p-3 sm:p-4 space-y-2">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#0F2438] bg-[#FACC15]/35 px-2 py-0.5 rounded-full">
+                  ${model.category}
+                </span>
+                <span class="text-[10px] sm:text-[11px] font-medium text-stone-500">
+                  ${model.length}×${model.width}×${model.height}
+                </span>
+              </div>
+
+              <h3 class="font-bold text-stone-900 text-xs sm:text-base leading-snug group-hover:text-[#0F2438]">
+                ${model.name}
+              </h3>
+
+              <p class="text-[11px] sm:text-xs text-stone-600 line-clamp-2 leading-relaxed">
+                ${model.shortDesc || model.fullDesc || ""}
+              </p>
+
+              <div class="pt-2 border-t border-stone-100 flex items-center justify-between">
+                <div>
+                  <span class="text-[10px] text-stone-400 block">Estimasi</span>
+                  <strong class="text-xs sm:text-sm font-extrabold text-[#0F2438]">${formatRupiah(est.total)}</strong>
+                </div>
+                <span class="text-[11px] font-bold text-amber-800">Detail →</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openPinModal(modelId) {
+      const model = state.models.find(m => m.id === modelId);
+      if (!model) return;
+
+      const colorObj = COLOR_PALETTE.find(c => c.id === model.defaultColor) || COLOR_PALETTE[2];
+      const matObj = MATERIALS[model.defaultMaterial] || MATERIALS.mahoni;
+      const finObj = FINISH_OPTIONS[model.defaultFinish] || FINISH_OPTIONS.melamine;
+      const est = computeEstimateForConfig(
+        model,
+        { length: model.length, width: model.width, height: model.height },
+        state.city,
+        "standar",
+        model.defaultMaterial,
+        model.defaultFinish
+      );
+
+      document.getElementById("modalCatBadge").textContent = model.category;
+      document.getElementById("modalTitle").textContent = model.name;
+      document.getElementById("modalVisualBox").innerHTML = renderVisualOrPhoto(
+        model,
+        { length: model.length, width: model.width, height: model.height },
+        colorObj.hex,
+        model.defaultFinish,
+        false
+      );
+      document.getElementById("modalFullDesc").textContent = model.fullDesc || model.shortDesc || "";
+      document.getElementById("modalDims").textContent = `${model.length} × ${model.width} × ${model.height} cm`;
+      document.getElementById("modalRoom").textContent = model.room || "Ruang Minimalis";
+      document.getElementById("modalMat").textContent = `${matObj.name} • ${finObj.name}`;
+      document.getElementById("modalPrice").textContent = formatRupiah(est.total);
+
+      document.getElementById("modalCustomizeBtn").onclick = () => {
+        closePinModal();
+        loadModelIntoEstimator(model);
+      };
+
+      document.getElementById("pinDetailModal").classList.remove("hidden");
+    }
+
+    function closePinModal() {
+      document.getElementById("pinDetailModal").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // MENU 2: ESTIMASI, EDIT UKURAN, WARNA + FINISHING & POP-UP
+    // =========================================================================
+    function loadModelIntoEstimator(model) {
+      state.currentModel = { ...model };
+      state.material = model.defaultMaterial || "mahoni";
+      state.finishId = model.defaultFinish || "melamine";
+      state.isCustomColor = false;
+
+      const foundPalette = COLOR_PALETTE.find(c => c.id === model.defaultColor);
+      state.colorId = foundPalette ? foundPalette.id : "medium_brown";
+      state.customHex = foundPalette ? foundPalette.hex : "#8B5A2B";
+
+      document.getElementById("estModelTitle").textContent = model.name;
+      document.getElementById("estModelSubtitle").textContent = `${model.room || "Minimalis"} • Standar ${model.length}×${model.width}×${model.height} cm`;
+      document.getElementById("estFullDescription").textContent = model.fullDesc || model.shortDesc || "";
+
+      document.getElementById("dimLength").value = model.length;
+      document.getElementById("dimWidth").value = model.width;
+      document.getElementById("dimHeight").value = model.height;
+      document.getElementById("estMaterial").value = state.material;
+      document.getElementById("customColorName").value = "";
+
+      renderColorAndFinishControls();
+      switchTab("estimator");
+    }
+
+    function resetDimensions() {
+      document.getElementById("dimLength").value = state.currentModel.length;
+      document.getElementById("dimWidth").value = state.currentModel.width;
+      document.getElementById("dimHeight").value = state.currentModel.height;
+      onDimensionChange();
+    }
+
+    function onDimensionChange() {
+      const l = Number(document.getElementById("dimLength").value) || state.currentModel.length;
+      const w = Number(document.getElementById("dimWidth").value) || state.currentModel.width;
+      const h = Number(document.getElementById("dimHeight").value) || state.currentModel.height;
+
+      const noteEl = document.getElementById("dimensionNote");
+      const notes = [];
+      if (l > 240 || w > 120) notes.push("Ukuran besar: pastikan akses pintu/tangga memadai saat pengiriman.");
+      if (state.currentModel.category === "Kursi" && (h < 38 || h > 85)) notes.push("Sesuaikan tinggi dudukan kursi dengan tinggi meja pasangannya.");
+      if (notes.length) {
+        noteEl.textContent = "Catatan: " + notes.join(" ");
+        noteEl.classList.remove("hidden");
+      } else {
+        noteEl.classList.add("hidden");
+      }
+      recalculate();
+    }
+
+    function renderColorAndFinishControls() {
+      const paletteContainer = document.getElementById("colorPaletteGrid");
+      paletteContainer.innerHTML = COLOR_PALETTE.map(c => {
+        const active = !state.isCustomColor && state.colorId === c.id;
+        return `
+          <button
+            type="button"
+            onclick="selectPaletteColor('${c.id}')"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold cursor-pointer transition ${
+              active
+                ? "border-[#0F2438] bg-[#0F2438] text-[#FACC15]"
+                : "border-stone-200 bg-white text-stone-700 hover:bg-stone-100"
+            }"
+          >
+            <span class="w-3.5 h-3.5 rounded-full border border-stone-400/60" style="background-color:${c.hex}"></span>
+            <span>${c.label}</span>
+          </button>
+        `;
+      }).join("");
+
+      const finishContainer = document.getElementById("finishOptionsGrid");
+      finishContainer.innerHTML = Object.values(FINISH_OPTIONS).map(f => {
+        const active = state.finishId === f.id;
+        return `
+          <button
+            type="button"
+            onclick="selectFinish('${f.id}')"
+            class="text-left p-3 rounded-xl border transition cursor-pointer ${
+              active
+                ? "border-[#0F2438] bg-amber-50/90 ring-1 ring-[#0F2438]"
+                : "border-stone-200 bg-white hover:bg-stone-50"
+            }"
+          >
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold text-xs sm:text-sm text-stone-900">${f.name}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-700">${f.tag}</span>
+            </div>
+            <p class="text-[11px] text-stone-500 mt-1 line-clamp-2">${f.visualDesc}</p>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectPaletteColor(colorId) {
+      state.isCustomColor = false;
+      state.colorId = colorId;
+      const found = COLOR_PALETTE.find(c => c.id === colorId);
+      if (found) {
+        state.customHex = found.hex;
+        document.getElementById("customColorPicker").value = found.hex;
+      }
+      renderColorAndFinishControls();
+      toggleFinishPopup(true);
+      recalculate();
+    }
+
+    function selectCustomColor(hexValue) {
+      state.isCustomColor = true;
+      state.customHex = hexValue;
+      renderColorAndFinishControls();
+      toggleFinishPopup(true);
+      recalculate();
+    }
+
+    function selectFinish(finishId) {
+      state.finishId = finishId;
+      renderColorAndFinishControls();
+      toggleFinishPopup(true);
+      recalculate();
+    }
+
+    function toggleFinishPopup(show) {
+      document.getElementById("finishInfoPopup").classList.toggle("hidden", !show);
+    }
+
+    function updateFinishPopupContent(colorObj, finishObj, materialObj) {
+      document.getElementById("popupTitle").textContent = `Catatan Hasil: ${colorObj.label} + ${finishObj.name}`;
+      document.getElementById("popupSubtitle").textContent = `Dipadukan dengan ${materialObj.name}`;
+      document.getElementById("popupVisualDesc").innerHTML = `<strong>Hasil tampilan:</strong> ${finishObj.visualDesc}`;
+
+      let adviceText = `<strong>Kecocokan bahan:</strong> ${finishObj.woodAdvice}`;
+      if (colorObj.isSolidPaint && finishObj.id !== "duco") {
+        adviceText += ` <em>Catatan:</em> ${finishObj.solidColorWarning}`;
+      } else if (!colorObj.isSolidPaint && !colorObj.isCustom && finishObj.id === "duco") {
+        adviceText += ` <em>Catatan:</em> ${finishObj.solidColorWarning}`;
+      }
+      document.getElementById("popupCompatibilityNote").innerHTML = adviceText;
+      document.getElementById("popupCareCostNote").innerHTML = `<strong>Biaya &amp; perawatan:</strong> ${finishObj.careCostNote}`;
+    }
+
+    function recalculate() {
+      const dims = {
+        length: Math.max(15, Number(document.getElementById("dimLength").value) || state.currentModel.length),
+        width: Math.max(15, Number(document.getElementById("dimWidth").value) || state.currentModel.width),
+        height: Math.max(15, Number(document.getElementById("dimHeight").value) || state.currentModel.height)
+      };
+
+      const cityKey = document.getElementById("estCity").value;
+      const qualityKey = document.getElementById("estQuality").value;
+      const materialKey = document.getElementById("estMaterial").value;
+
+      state.city = cityKey;
+      state.quality = qualityKey;
+      state.material = materialKey;
+      document.getElementById("globalCitySelect").value = cityKey;
+
+      const colorObj = getActiveColorInfo();
+      const finishObj = FINISH_OPTIONS[state.finishId] || FINISH_OPTIONS.melamine;
+      const materialObj = MATERIALS[materialKey] || MATERIALS.mahoni;
+      const cityObj = CITIES[cityKey] || CITIES.solo;
+      const qualObj = QUALITIES[qualityKey] || QUALITIES.standar;
+
+      const est = computeEstimateForConfig(state.currentModel, dims, cityKey, qualityKey, materialKey, finishObj.id);
+
+      document.getElementById("estDimensionPill").textContent = `${dims.length} × ${dims.width} × ${dims.height} cm`;
+      document.getElementById("dynamicSketchBox").innerHTML = buildSketchSVG(state.currentModel, dims, colorObj.hex, finishObj.id, false);
+      document.getElementById("previewSwatchDot").style.backgroundColor = colorObj.hex;
+      document.getElementById("previewColorLabel").textContent = colorObj.label;
+      document.getElementById("previewFinishLabel").textContent = finishObj.name;
+
+      updateFinishPopupContent(colorObj, finishObj, materialObj);
+
+      document.getElementById("estCityBadge").textContent = `${cityObj.name} • ${qualObj.name}`;
+      document.getElementById("bomMaterialSummary").textContent = `${materialObj.name}, ±${est.areaM2} m²`;
+      document.getElementById("bomFinishSummary").textContent = `${colorObj.label}, ${finishObj.name}`;
+
+      document.getElementById("costMaterial").textContent = formatRupiah(est.materialCost);
+      document.getElementById("costFinishing").textContent = formatRupiah(est.finishCost);
+      document.getElementById("costLabor").textContent = formatRupiah(est.laborCost);
+      document.getElementById("costTotal").textContent = formatRupiah(est.total);
+      document.getElementById("estRangeText").textContent = `Kisaran lapangan: ${formatRupiah(est.lowRange)} – ${formatRupiah(est.highRange)}`;
+
+      document.getElementById("summaryForArtisan").textContent =
+        `${state.currentModel.name} | ${dims.length}×${dims.width}×${dims.height} cm | ${materialObj.name} (${qualObj.name}) | Warna: ${colorObj.label} | Finishing: ${finishObj.name} | Kota ${cityObj.name}: ±${formatRupiah(est.total)}.`;
+
+      return { dims, colorObj, finishObj, materialObj, cityObj, qualObj, est };
+    }
+
+    // =========================================================================
+    // MENU 3: BUAT FURNITURMU SENDIRI
+    // =========================================================================
+    function handleCustomPhoto(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.customPhotoDataUrl = e.target.result;
+        const img = document.getElementById("customPhotoPreview");
+        img.src = state.customPhotoDataUrl;
+        img.classList.remove("hidden");
+        document.getElementById("customUploadPlaceholder").classList.add("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function sendCustomToEstimator() {
+      const title = document.getElementById("customTitle").value.trim() || "Furnitur Custom";
+      const category = document.getElementById("customCategory").value;
+      const length = Math.max(15, Number(document.getElementById("customL").value) || 110);
+      const width = Math.max(15, Number(document.getElementById("customW").value) || 55);
+      const height = Math.max(15, Number(document.getElementById("customH").value) || 45);
+      const notes = document.getElementById("customNotes").value.trim();
+
+      loadModelIntoEstimator({
+        id: "custom-" + Date.now(),
+        name: title,
+        category,
+        aspectHeight: "h-48 sm:h-60",
+        length,
+        width,
+        height,
+        room: "Sesuai Kebutuhan Custom",
+        defaultMaterial: category === "Kabinet" ? "multiplek_hpl" : "mahoni",
+        defaultFinish: category === "Kabinet" ? "duco" : "melamine",
+        defaultColor: "medium_brown",
+        imageUrl: state.customPhotoDataUrl || "",
+        shortDesc: notes || "Model custom dari foto/ide pengguna.",
+        fullDesc: notes || "Model custom buatan pengguna yang siap disesuaikan ukuran, bahan, warna, finishing, dan estimasi biayanya.",
+        baseFactor: 1.05
+      });
+    }
+
+    // =========================================================================
+    // SIMPAN ESTIMASI & SALIN RINGKASAN
+    // =========================================================================
+    async function saveCurrentEstimate() {
+      const data = recalculate();
+      const record = {
+        id: "est_" + Date.now(),
+        createdAt: new Date().toLocaleString("id-ID"),
+        modelName: state.currentModel.name,
+        category: state.currentModel.category,
+        dims: data.dims,
+        city: data.cityObj.name,
+        quality: data.qualObj.name,
+        material: data.materialObj.name,
+        color: data.colorObj.label,
+        finish: data.finishObj.name,
+        total: Math.round(data.est.total),
+        summaryText: document.getElementById("summaryForArtisan").textContent
+      };
+
+      state.savedEstimates.unshift(record);
+      localStorage.setItem("forma_saved_estimates", JSON.stringify(state.savedEstimates));
+      updateSavedBadge();
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("saved_estimates").insert([{
+            nama_proyek: record.modelName,
+            kategori: record.category,
+            ukuran_cm: record.dims,
+            kota: record.city,
+            kualitas: record.quality,
+            bahan: record.material,
+            warna: record.color,
+            finishing: record.finish,
+            total_estimasi: record.total
+          }]);
+        } catch (err) {
+          console.warn("Supabase saved_estimates belum aktif:", err);
+        }
+      }
+
+      showFeedback("Estimasi tersimpan.");
+    }
+
+    function copySummaryToClipboard() {
+      recalculate();
+      const text = document.getElementById("summaryForArtisan").textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showFeedback("Ringkasan disalin untuk tukang.")).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showFeedback("Ringkasan disalin.");
+    }
+
+    function showFeedback(msg) {
+      const el = document.getElementById("actionFeedback");
+      el.textContent = msg;
+      setTimeout(() => { el.textContent = ""; }, 3000);
+    }
+
+    function updateSavedBadge() {
+      document.getElementById("savedCountBadge").textContent = state.savedEstimates.length;
+    }
+
+    function openSavedModal() {
+      const container = document.getElementById("savedListContainer");
+      if (!state.savedEstimates.length) {
+        container.innerHTML = `<p class="text-sm text-stone-500 py-6 text-center">Belum ada estimasi tersimpan.</p>`;
+      } else {
+        container.innerHTML = state.savedEstimates.map((item, idx) => `
+          <div class="rounded-2xl border border-stone-200 p-4 bg-stone-50/70 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-sm text-stone-900">${item.modelName}</h4>
+                <span class="text-[11px] text-stone-500">${item.createdAt} • ${item.city} • ${item.quality}</span>
+              </div>
+              <strong class="text-sm font-extrabold text-[#0F2438]">${formatRupiah(item.total)}</strong>
+            </div>
+            <p class="text-xs text-stone-700">${item.summaryText}</p>
+            <div class="flex justify-end">
+              <button onclick="deleteSaved(${idx})" class="text-xs text-red-600 hover:underline cursor-pointer">Hapus</button>
+            </div>
+          </div>
+        `).join("");
+      }
+      document.getElementById("savedModal").classList.remove("hidden");
+    }
+
+    function closeSavedModal() {
+      document.getElementById("savedModal").classList.add("hidden");
+    }
+
+    function deleteSaved(idx) {
+      state.savedEstimates.splice(idx, 1);
+      localStorage.setItem("forma_saved_estimates", JSON.stringify(state.savedEstimates));
+      updateSavedBadge();
+      openSavedModal();
+    }
+
+    // =========================================================================
+    // DASHBOARD ADMIN (TAMBAH, EDIT & UPLOAD KOLEKSI KE HOME + SUPABASE)
+    // =========================================================================
+    function openAdminModal() {
+      renderAdminCollectionList();
+      document.getElementById("adminModal").classList.remove("hidden");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.add("hidden");
+    }
+
+    function handleAdminImagePreview(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.adminUploadedImageUrl = e.target.result;
+        const img = document.getElementById("adminImagePreview");
+        img.src = state.adminUploadedImageUrl;
+        img.classList.remove("hidden");
+        document.getElementById("adminImageStatus").textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function uploadImageToSupabaseIfPossible(file) {
+      if (!file || !supabaseClient || !currentSupabaseUser) return state.adminUploadedImageUrl || "";
+      const filePath = `collections/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const { error } = await supabaseClient.storage.from(STORAGE_BUCKET).upload(filePath, file);
+      if (error) {
+        console.warn("Upload Storage gagal, memakai data lokal:", error.message);
+        return state.adminUploadedImageUrl || "";
+      }
+      const { data } = supabaseClient.storage.from(STORAGE_BUCKET).getPublicUrl(filePath);
+      return data?.publicUrl || state.adminUploadedImageUrl || "";
+    }
+
+    async function handleAdminSaveCollection(event) {
+      event.preventDefault();
+      const editId = document.getElementById("adminEditId").value;
+      const fileInput = document.getElementById("adminImageFile");
+      const file = fileInput.files?.[0] || null;
+      const resolvedImageUrl = await uploadImageToSupabaseIfPossible(file);
+
+      const existing = editId ? state.models.find(m => m.id === editId) : null;
+      const itemData = {
+        id: editId || ("model-" + Date.now()),
+        name: document.getElementById("adminName").value.trim(),
+        category: document.getElementById("adminCategory").value,
+        aspectHeight: existing?.aspectHeight || "h-52 sm:h-64",
+        length: Math.max(15, Number(document.getElementById("adminLength").value) || 120),
+        width: Math.max(15, Number(document.getElementById("adminWidth").value) || 60),
+        height: Math.max(15, Number(document.getElementById("adminHeight").value) || 75),
+        room: document.getElementById("adminRoom").value.trim() || "Ruang Minimalis",
+        defaultMaterial: document.getElementById("adminMaterial").value,
+        defaultFinish: document.getElementById("adminFinish").value,
+        defaultColor: existing?.defaultColor || "medium_brown",
+        imageUrl: resolvedImageUrl || existing?.imageUrl || "",
+        shortDesc: document.getElementById("adminShortDesc").value.trim(),
+        fullDesc: document.getElementById("adminFullDesc").value.trim(),
+        baseFactor: existing?.baseFactor || 1.0
+      };
+
+      if (editId) {
+        state.models = state.models.map(m => m.id === editId ? itemData : m);
+      } else {
+        state.models.unshift(itemData);
+      }
+
+      persistModels();
+      renderGallery();
+      renderAdminCollectionList();
+      resetAdminForm();
+
+      if (supabaseClient && currentSupabaseUser) {
+        try {
+          await supabaseClient.from("furniture_models").upsert([{
+            id: itemData.id,
+            nama: itemData.name,
+            kategori: itemData.category,
+            panjang_std: itemData.length,
+            lebar_std: itemData.width,
+            tinggi_std: itemData.height,
+            rekomendasi_ruang: itemData.room,
+            bahan_bawaan: itemData.defaultMaterial,
+            finishing_bawaan: itemData.defaultFinish,
+            gambar_url: itemData.imageUrl,
+            deskripsi_singkat: itemData.shortDesc,
+            deskripsi_lengkap: itemData.fullDesc
+          }]);
+        } catch (err) {
+          console.warn("Sinkronisasi tabel furniture_models belum aktif:", err);
+        }
+      }
+    }
+
+    function editAdminCollection(id) {
+      const m = state.models.find(item => item.id === id);
+      if (!m) return;
+      document.getElementById("adminEditId").value = m.id;
+      document.getElementById("adminName").value = m.name;
+      document.getElementById("adminCategory").value = m.category;
+      document.getElementById("adminLength").value = m.length;
+      document.getElementById("adminWidth").value = m.width;
+      document.getElementById("adminHeight").value = m.height;
+      document.getElementById("adminRoom").value = m.room || "";
+      document.getElementById("adminMaterial").value = m.defaultMaterial || "mahoni";
+      document.getElementById("adminFinish").value = m.defaultFinish || "melamine";
+      document.getElementById("adminShortDesc").value = m.shortDesc || "";
+      document.getElementById("adminFullDesc").value = m.fullDesc || "";
+      state.adminUploadedImageUrl = m.imageUrl || "";
+
+      const img = document.getElementById("adminImagePreview");
+      if (m.imageUrl) {
+        img.src = m.imageUrl;
+        img.classList.remove("hidden");
+      } else {
+        img.classList.add("hidden");
+      }
+    }
+
+    function deleteAdminCollection(id) {
+      if (state.models.length <= 1) return;
+      state.models = state.models.filter(m => m.id !== id);
+      persistModels();
+      renderGallery();
+      renderAdminCollectionList();
+    }
+
+    function resetAdminForm() {
+      document.getElementById("adminCollectionForm").reset();
+      document.getElementById("adminEditId").value = "";
+      state.adminUploadedImageUrl = "";
+      document.getElementById("adminImagePreview").classList.add("hidden");
+      document.getElementById("adminImageStatus").textContent = "Jika kosong, memakai sketsa otomatis FORMA.";
+    }
+
+    function renderAdminCollectionList() {
+      const container = document.getElementById("adminCollectionList");
+      container.innerHTML = state.models.map(m => `
+        <div class="flex items-center justify-between gap-3 rounded-xl border border-stone-200 p-3 bg-stone-50/70 text-xs">
+          <div>
+            <strong class="text-stone-900">${m.name}</strong>
+            <span class="text-stone-500 ml-2">(${m.category} • ${m.length}×${m.width}×${m.height} cm)</span>
+            <p class="text-stone-600 line-clamp-1 mt-0.5">${m.shortDesc || ""}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="editAdminCollection('${m.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 font-semibold text-stone-800 cursor-pointer">Edit</button>
+            <button type="button" onclick="deleteAdminCollection('${m.id}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 font-semibold cursor-pointer">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function loadModelsFromSupabase() {
+      if (!supabaseClient) return;
+      const { data, error } = await supabaseClient.from("furniture_models").select("*");
+      if (error || !data || !data.length) return;
+      state.models = data.map(row => ({
+        id: row.id,
+        name: row.nama,
+        category: row.kategori || "Meja",
+        aspectHeight: "h-52 sm:h-64",
+        length: row.panjang_std || 120,
+        width: row.lebar_std || 60,
+        height: row.tinggi_std || 75,
+        room: row.rekomendasi_ruang || "Ruang Minimalis",
+        defaultMaterial: row.bahan_bawaan || "mahoni",
+        defaultFinish: row.finishing_bawaan || "melamine",
+        defaultColor: "medium_brown",
+        imageUrl: row.gambar_url || "",
+        shortDesc: row.deskripsi_singkat || "",
+        fullDesc: row.deskripsi_lengkap || "",
+        baseFactor: 1.0
+      }));
+      persistModels();
+      renderGallery();
+      renderAdminCollectionList();
+    }
+
+    // =========================================================================
+    // INISIALISASI PWA SPLASHSCREEN & HALAMAN
+    // =========================================================================
+    function registerServiceWorker() {
+      if ("serviceWorker" in navigator) {
+        const swCode = `
+          const CACHE_NAME = "forma-pwa-v1";
+          self.addEventListener("install", event => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then(cache => cache.addAll(["/"]).catch(() => {}))
+            );
+            self.skipWaiting();
+          });
+          self.addEventListener("activate", event => {
+            event.waitUntil(self.clients.claim());
+          });
+        `;
+        const blob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initSupabaseClient();
+      registerServiceWorker();
+      updateSavedBadge();
+      renderGallery();
+      loadModelIntoEstimator(state.currentModel);
+      switchTab("gallery");
+
+      setTimeout(() => {
+        const splash = document.getElementById("formaSplash");
+        if (splash) splash.classList.add("splash-hidden");
+      }, 650);
+    });
+  </script>
+</body>
+</html>
