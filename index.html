@@ -206,7 +206,12 @@
     <section id="view-gallery" class="space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
-          <h1 class="text-lg sm:text-2xl font-extrabold text-[#0F2438]">Galeri Lengkap</h1>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-2xl font-extrabold text-[#0F2438]">Galeri Lengkap</h1>
+            <span id="gallerySyncIndicator" class="hidden text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              Live Database
+            </span>
+          </div>
           <p class="text-xs sm:text-sm text-stone-500">Patokan harga dasar Kota Solo • Klik kartu untuk lihat detail lengkap &amp; hitung estimasi.</p>
         </div>
 
@@ -639,14 +644,14 @@
         <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold cursor-pointer">✕</button>
       </div>
 
-      <!-- Koneksi Supabase Opsional di Admin -->
+      <!-- Koneksi Supabase -->
       <div class="rounded-2xl bg-stone-50 border border-stone-200 p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-[#0F2438]">Koneksi Supabase (Auth, Database &amp; Storage)</span>
-          <span id="supabaseStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-700">Mode Lokal / Siap Sambung</span>
+          <span id="supabaseStatusBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-700">Memeriksa...</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <input id="sbUrlInput" type="text" placeholder="Supabase Project URL (https://xxx.supabase.co)" class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
+          <input id="sbUrlInput" type="text" placeholder="Supabase Project URL" class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
           <input id="sbKeyInput" type="password" placeholder="Supabase Anon Public Key" class="rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs" />
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -746,13 +751,14 @@
         </div>
 
         <div class="flex flex-wrap gap-2.5 pt-2">
-          <button type="submit" class="rounded-xl bg-[#0F2438] hover:bg-[#091724] text-[#FACC15] font-bold px-5 py-2.5 text-sm cursor-pointer">
+          <button type="submit" id="adminSubmitBtn" class="rounded-xl bg-[#0F2438] hover:bg-[#091724] text-[#FACC15] font-bold px-5 py-2.5 text-sm cursor-pointer">
             Upload &amp; Tampilkan ke Home
           </button>
           <button type="button" onclick="resetAdminForm()" class="rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold px-4 py-2.5 text-sm cursor-pointer">
             Bersihkan Form
           </button>
         </div>
+        <p id="adminSaveFeedback" class="text-xs font-semibold text-emerald-700"></p>
       </form>
 
       <!-- Daftar Koleksi Aktif di Galeri -->
@@ -765,29 +771,42 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI SUPABASE (AUTH, DATABASE & STORAGE)
+    // KONFIGURASI SUPABASE TERTANAM (PUBLIK UNTUK SEMUA PENGUNJUNG)
     // =========================================================================
-    const DEFAULT_SUPABASE_URL = "";
-    const DEFAULT_SUPABASE_ANON_KEY = "";
+    const DEFAULT_SUPABASE_URL = "https://bwtgjckjnvazdufphknd.supabase.co";
+    // Tempel Anon Public Key Supabase Anda di baris bawah ini sebelum upload ke GitHub:
+    const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_0PNDXnql8wd7ZGL_BtN3_g_EKEaz7NH";
     const STORAGE_BUCKET = "furniture-images";
 
     let supabaseClient = null;
     let currentSupabaseUser = null;
 
-    function initSupabaseClient() {
-      const savedUrl = localStorage.getItem("forma_sb_url") || DEFAULT_SUPABASE_URL;
-      const savedKey = localStorage.getItem("forma_sb_key") || DEFAULT_SUPABASE_ANON_KEY;
-      document.getElementById("sbUrlInput").value = savedUrl;
-      document.getElementById("sbKeyInput").value = savedKey;
+    function getResolvedSupabaseConfig() {
+      const savedUrl = (localStorage.getItem("forma_sb_url") || "").trim();
+      const savedKey = (localStorage.getItem("forma_sb_key") || "").trim();
+      const url = savedUrl || DEFAULT_SUPABASE_URL;
+      const key = (savedKey && !savedKey.startsWith("TEMPEL_"))
+        ? savedKey
+        : (!DEFAULT_SUPABASE_ANON_KEY.startsWith("TEMPEL_") ? DEFAULT_SUPABASE_ANON_KEY : "");
+      return { url, key };
+    }
 
-      if (savedUrl && savedKey && window.supabase) {
-        supabaseClient = window.supabase.createClient(savedUrl, savedKey);
+    function initSupabaseClient() {
+      const { url, key } = getResolvedSupabaseConfig();
+      document.getElementById("sbUrlInput").value = url;
+      document.getElementById("sbKeyInput").value = key;
+
+      if (url && key && window.supabase) {
+        supabaseClient = window.supabase.createClient(url, key);
         document.getElementById("supabaseStatusBadge").textContent = "Supabase Terhubung";
         document.getElementById("supabaseStatusBadge").className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
         supabaseClient.auth.getSession().then(({ data }) => {
           currentSupabaseUser = data?.session?.user || null;
           updateAdminAuthLabel();
         });
+      } else {
+        document.getElementById("supabaseStatusBadge").textContent = "Menunggu Anon Key";
+        document.getElementById("supabaseStatusBadge").className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
       }
     }
 
@@ -796,7 +815,7 @@
       if (currentSupabaseUser) {
         el.textContent = `Masuk sebagai admin: ${currentSupabaseUser.email}`;
       } else {
-        el.textContent = "Belum login Supabase Auth — penyimpanan berjalan di browser, atau masukkan kredensial admin untuk sinkron ke Supabase.";
+        el.textContent = "Pengunjung publik membaca katalog otomatis dari database. Masuk sebagai admin di atas untuk upload/edit koleksi.";
       }
     }
 
@@ -1563,7 +1582,7 @@
             total_estimasi: record.total
           }]);
         } catch (err) {
-          console.warn("Supabase saved_estimates belum aktif:", err);
+          console.warn("Sinkronisasi saved_estimates:", err);
         }
       }
 
@@ -1675,6 +1694,11 @@
 
     async function handleAdminSaveCollection(event) {
       event.preventDefault();
+      const submitBtn = document.getElementById("adminSubmitBtn");
+      const feedbackEl = document.getElementById("adminSaveFeedback");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Menyimpan...";
+
       const editId = document.getElementById("adminEditId").value;
       const fileInput = document.getElementById("adminImageFile");
       const file = fileInput.files?.[0] || null;
@@ -1711,25 +1735,30 @@
       resetAdminForm();
 
       if (supabaseClient && currentSupabaseUser) {
-        try {
-          await supabaseClient.from("furniture_models").upsert([{
-            id: itemData.id,
-            nama: itemData.name,
-            kategori: itemData.category,
-            panjang_std: itemData.length,
-            lebar_std: itemData.width,
-            tinggi_std: itemData.height,
-            rekomendasi_ruang: itemData.room,
-            bahan_bawaan: itemData.defaultMaterial,
-            finishing_bawaan: itemData.defaultFinish,
-            gambar_url: itemData.imageUrl,
-            deskripsi_singkat: itemData.shortDesc,
-            deskripsi_lengkap: itemData.fullDesc
-          }]);
-        } catch (err) {
-          console.warn("Sinkronisasi tabel furniture_models belum aktif:", err);
-        }
+        const { error } = await supabaseClient.from("furniture_models").upsert([{
+          id: itemData.id,
+          nama: itemData.name,
+          kategori: itemData.category,
+          panjang_std: itemData.length,
+          lebar_std: itemData.width,
+          tinggi_std: itemData.height,
+          rekomendasi_ruang: itemData.room,
+          bahan_bawaan: itemData.defaultMaterial,
+          finishing_bawaan: itemData.defaultFinish,
+          gambar_url: itemData.imageUrl,
+          deskripsi_singkat: itemData.shortDesc,
+          deskripsi_lengkap: itemData.fullDesc
+        }]);
+        feedbackEl.textContent = error
+          ? "Tersimpan lokal (DB error: " + error.message + ")"
+          : "Berhasil diunggah ke Supabase & tampil di halaman Home.";
+      } else {
+        feedbackEl.textContent = "Tersimpan di browser (login Admin Supabase untuk sinkron ke semua pengunjung).";
       }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Upload & Tampilkan ke Home";
+      setTimeout(() => { feedbackEl.textContent = ""; }, 4000);
     }
 
     function editAdminCollection(id) {
@@ -1757,12 +1786,16 @@
       }
     }
 
-    function deleteAdminCollection(id) {
+    async function deleteAdminCollection(id) {
       if (state.models.length <= 1) return;
       state.models = state.models.filter(m => m.id !== id);
       persistModels();
       renderGallery();
       renderAdminCollectionList();
+
+      if (supabaseClient && currentSupabaseUser) {
+        await supabaseClient.from("furniture_models").delete().eq("id", id);
+      }
     }
 
     function resetAdminForm() {
@@ -1792,7 +1825,11 @@
 
     async function loadModelsFromSupabase() {
       if (!supabaseClient) return;
-      const { data, error } = await supabaseClient.from("furniture_models").select("*");
+      const { data, error } = await supabaseClient
+        .from("furniture_models")
+        .select("*")
+        .order("created_at", { ascending: false });
+
       if (error || !data || !data.length) return;
       state.models = data.map(row => ({
         id: row.id,
@@ -1814,15 +1851,18 @@
       persistModels();
       renderGallery();
       renderAdminCollectionList();
+
+      const badge = document.getElementById("gallerySyncIndicator");
+      if (badge) badge.classList.remove("hidden");
     }
 
     // =========================================================================
-    // INISIALISASI PWA SPLASHSCREEN & HALAMAN
+    // INISIALISASI PWA SPLASHSCREEN & PEMUATAN KATALOG OTOMATIS
     // =========================================================================
     function registerServiceWorker() {
       if ("serviceWorker" in navigator) {
         const swCode = `
-          const CACHE_NAME = "forma-pwa-v1";
+          const CACHE_NAME = "forma-pwa-v2";
           self.addEventListener("install", event => {
             event.waitUntil(
               caches.open(CACHE_NAME).then(cache => cache.addAll(["/"]).catch(() => {}))
@@ -1839,13 +1879,16 @@
       }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       initSupabaseClient();
       registerServiceWorker();
       updateSavedBadge();
       renderGallery();
       loadModelIntoEstimator(state.currentModel);
       switchTab("gallery");
+
+      // Muat katalog terbaru dari Supabase secara otomatis untuk semua pengunjung publik
+      await loadModelsFromSupabase();
 
       setTimeout(() => {
         const splash = document.getElementById("formaSplash");
