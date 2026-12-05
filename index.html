@@ -356,28 +356,27 @@
       border-color: var(--navy);
     }
 
-    /* GRID CARD 2 KOLOM PRESISI */
+    /* PINTEREST-STYLE MASONRY 2 KOLOM */
     .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      column-count: 2;
+      column-gap: 12px;
       width: 100%;
       padding: 0 16px;
     }
 
     .product-card {
+      break-inside: avoid;
+      -webkit-column-break-inside: avoid;
       width: 100%;
-      max-width: none;
-      margin: 0;
+      margin: 0 0 12px 0;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 2px 10px rgba(15, 29, 54, 0.03);
+      padding: 8px;
+      display: inline-block;
+      box-shadow: 0 3px 12px rgba(15, 29, 54, 0.04);
       cursor: pointer;
+      transition: transform 0.16s ease;
     }
 
     .product-card:active {
@@ -385,22 +384,229 @@
     }
 
     .card-thumb {
+      position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
+      min-height: 145px;
       background: #F7F6F1;
-      border-radius: 12px;
+      border-radius: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 8px;
-      margin-bottom: 10px;
       overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .card-thumb img {
+      width: 100%;
+      height: auto;
+      max-height: 290px;
+      object-fit: cover;
+      display: block;
     }
 
     .card-thumb svg {
       width: 100%;
+      height: auto;
+      min-height: 145px;
+      object-fit: contain;
+      padding: 8px;
+    }
+
+    .card-photo-count {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(15, 29, 54, 0.78);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .pinterest-card-title {
+      margin: 0;
+      padding: 2px 4px 4px 4px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* MODAL PREVIEW ZOOMABLE & FULLSCREEN LIGHTBOX */
+    .modal-hero-viewer {
+      position: relative;
+      width: 100%;
+      min-height: 210px;
+      max-height: 310px;
+      background: #F7F6F1;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+    }
+
+    .modal-hero-viewer img {
+      width: 100%;
+      height: 100%;
+      max-height: 310px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .modal-hero-viewer svg {
+      width: 100%;
+      height: auto;
+      max-height: 300px;
+    }
+
+    .zoom-hint-pill {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(15, 29, 54, 0.85);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    .detail-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .detail-gallery-card {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #F7F6F1;
+      overflow: hidden;
+      cursor: zoom-in;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-gallery-card.active {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 2px rgba(245, 184, 0, 0.45);
+    }
+
+    .detail-gallery-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .detail-gallery-card svg {
+      width: 100%;
       height: 100%;
       object-fit: contain;
+    }
+
+    .detail-gallery-label {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      background: rgba(15, 29, 54, 0.82);
+      color: #FFF;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    /* FULLSCREEN IMAGE LIGHTBOX */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(10, 17, 32, 0.96);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px)) 16px;
+    }
+
+    .lightbox-overlay.open {
+      display: flex;
+    }
+
+    .lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #FFFFFF;
+      gap: 10px;
+    }
+
+    .lightbox-caption {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .lightbox-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12);
+      color: #FFFFFF;
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .lightbox-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      margin: 12px 0;
+    }
+
+    .lightbox-stage img {
+      max-width: 100%;
+      max-height: 74dvh;
+      object-fit: contain;
+      border-radius: 12px;
+      transition: transform 0.2s ease;
+    }
+
+    .lightbox-stage svg {
+      width: 100%;
+      max-width: 540px;
+      height: auto;
+      background: #FFF;
+      border-radius: 14px;
+    }
+
+    .lightbox-thumbs {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
     }
 
     .card-meta-row {
@@ -1115,12 +1321,23 @@
     <div class="modal-sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
-        <h3 class="sheet-title" id="modal-prod-title">Detail Furnitur</h3>
+        <div>
+          <span id="modal-prod-cat" class="card-badge" style="margin-bottom:4px; display:inline-block;">KATALOG</span>
+          <h3 class="sheet-title" id="modal-prod-title">Detail Furnitur</h3>
+        </div>
         <button type="button" class="close-sheet" onclick="closeModal('product-modal')">✕</button>
       </div>
-      <div id="modal-prod-svg" class="card-thumb" style="aspect-ratio: 16/9; margin-bottom: 8px;"></div>
+
+      <div id="modal-prod-svg" class="modal-hero-viewer" onclick="openImageLightbox(currentModalSlideIndex)"></div>
       <div id="modal-gallery-thumbs" class="gallery-thumbs-row"></div>
-      <p id="modal-prod-desc" class="section-subtitle" style="margin-bottom: 12px;"></p>
+
+      <div style="background:var(--bg-soft); border-radius:14px; padding:12px 14px; margin-bottom:14px;">
+        <div style="font-size:11px; font-weight:800; color:var(--navy); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:4px;">Deskripsi & Spesifikasi</div>
+        <p id="modal-prod-desc" class="section-subtitle" style="margin:0; color:var(--text-main);"></p>
+      </div>
+
+      <div style="font-size:12px; font-weight:800; color:var(--navy); margin-bottom:8px;">Galeri Foto & Sketsa Ukuran (Klik untuk Perbesar)</div>
+      <div id="modal-detail-all-images" class="detail-gallery-grid"></div>
 
       <div class="dim-grid-3" style="margin-bottom: 12px;">
         <div>
@@ -1327,25 +1544,17 @@
       }
 
       grid.innerHTML = filtered.map(item => {
-        const finalPrice = item.basePrice * cityMultiplier * globalAdminMultiplier;
+        const totalPhotos = Array.isArray(item.images) && item.images.length > 0 ? item.images.length + 1 : 2;
+        const heroVisual = (Array.isArray(item.images) && item.images.length > 0)
+          ? `<img src="${item.images[0]}" alt="${item.title}" loading="lazy">`
+          : item.svg;
         return `
           <article class="product-card" onclick="openProductModal('${item.id}')">
-            <div>
-              <div class="card-thumb">${item.svg}</div>
-              <div class="card-meta-row">
-                <span class="card-badge">${item.category}</span>
-                <span class="card-dim">${item.p}×${item.l}×${item.t} cm</span>
-              </div>
-              <h3 class="card-title">${item.title}</h3>
-              <p class="card-desc">${item.desc}</p>
+            <div class="card-thumb">
+              ${heroVisual}
+              <span class="card-photo-count">${totalPhotos} foto</span>
             </div>
-            <div class="card-footer">
-              <div>
-                <span class="price-label">Estimasi</span>
-                <span class="price-value">${formatIDR(finalPrice)}</span>
-              </div>
-              <span class="detail-link">Detail →</span>
-            </div>
+            <h3 class="pinterest-card-title">${item.title}</h3>
           </article>
         `;
       }).join('');
@@ -1468,19 +1677,46 @@
       renderAdminMultiPreview();
     }
 
+    let currentModalSlideIndex = 0;
+
     function selectModalGallerySlide(index) {
       const slide = modalGallerySlides[index];
       if (!slide) return;
-      document.getElementById('modal-prod-svg').innerHTML = slide.content;
+      currentModalSlideIndex = index;
+      document.getElementById('modal-prod-svg').innerHTML = `${slide.content}<span class="zoom-hint-pill">🔍 Ketuk untuk perbesar</span>`;
       document.querySelectorAll('.gallery-thumb-chip').forEach((chip, i) => {
         chip.classList.toggle('active', i === index);
       });
+      document.querySelectorAll('.detail-gallery-card').forEach((card, i) => {
+        card.classList.toggle('active', i === index);
+      });
+    }
+
+    function openImageLightbox(index) {
+      const idx = typeof index === 'number' ? index : currentModalSlideIndex;
+      const slide = modalGallerySlides[idx];
+      if (!slide) return;
+      currentModalSlideIndex = idx;
+
+      document.getElementById('lightbox-caption').textContent = `${selectedProduct ? selectedProduct.title : ''} — ${slide.label}`;
+      document.getElementById('lightbox-stage').innerHTML = slide.fullContent || slide.content;
+      document.getElementById('lightbox-thumbs').innerHTML = modalGallerySlides.map((sl, i) => `
+        <div class="gallery-thumb-chip ${i === idx ? 'active' : ''}" onclick="openImageLightbox(${i})" title="${sl.label}">
+          ${sl.content}
+        </div>
+      `).join('');
+      document.getElementById('image-lightbox').classList.add('open');
+    }
+
+    function closeImageLightbox() {
+      document.getElementById('image-lightbox').classList.remove('open');
     }
 
     function openProductModal(id) {
       selectedProduct = products.find(p => p.id === id);
       if (!selectedProduct) return;
 
+      document.getElementById('modal-prod-cat').textContent = selectedProduct.category;
       document.getElementById('modal-prod-title').textContent = selectedProduct.title;
       document.getElementById('modal-prod-desc').textContent = selectedProduct.desc;
 
@@ -1497,31 +1733,45 @@
         modalGallerySlides = [
           ...selectedProduct.images.map((imgUrl, idx) => ({
             label: `Foto ${idx + 1}`,
-            content: `<img src="${imgUrl}" alt="${selectedProduct.title} ${idx + 1}" style="width:100%;height:100%;object-fit:contain;border-radius:10px;">`
+            content: `<img src="${imgUrl}" alt="${selectedProduct.title} ${idx + 1}">`,
+            fullContent: `<img src="${imgUrl}" alt="${selectedProduct.title} ${idx + 1}">`
           })),
           {
             label: 'Sketsa Ukuran',
-            content: sketchHtml
+            content: sketchHtml,
+            fullContent: sketchHtml
           }
         ];
       } else {
         modalGallerySlides = [
           {
             label: 'Desain Utama',
-            content: selectedProduct.svg
+            content: selectedProduct.svg,
+            fullContent: selectedProduct.svg
           },
           {
             label: 'Sketsa Ukuran',
-            content: sketchHtml
+            content: sketchHtml,
+            fullContent: sketchHtml
           }
         ];
       }
 
-      document.getElementById('modal-prod-svg').innerHTML = modalGallerySlides[0].content;
+      currentModalSlideIndex = 0;
+      document.getElementById('modal-prod-svg').innerHTML = `${modalGallerySlides[0].content}<span class="zoom-hint-pill">🔍 Ketuk untuk perbesar</span>`;
+
       const thumbsWrap = document.getElementById('modal-gallery-thumbs');
       thumbsWrap.innerHTML = modalGallerySlides.map((sl, idx) => `
         <div class="gallery-thumb-chip ${idx === 0 ? 'active' : ''}" onclick="selectModalGallerySlide(${idx})" title="${sl.label}">
           ${sl.content}
+        </div>
+      `).join('');
+
+      const allImagesGrid = document.getElementById('modal-detail-all-images');
+      allImagesGrid.innerHTML = modalGallerySlides.map((sl, idx) => `
+        <div class="detail-gallery-card ${idx === 0 ? 'active' : ''}" onclick="selectModalGallerySlide(${idx}); openImageLightbox(${idx});">
+          ${sl.content}
+          <span class="detail-gallery-label">${sl.label}</span>
         </div>
       `).join('');
       document.getElementById('modal-p').value = selectedProduct.p;
@@ -1888,5 +2138,15 @@
       if (e.target.id === id) closeModal(id);
     }
   </script>
+
+  <!-- LIGHTBOX FULLSCREEN PERBESAR GAMBAR -->
+  <div id="image-lightbox" class="lightbox-overlay" onclick="if(event.target.id==='image-lightbox') closeImageLightbox()">
+    <div class="lightbox-top">
+      <div class="lightbox-caption" id="lightbox-caption">Pratinjau Gambar</div>
+      <button type="button" class="lightbox-close" onclick="closeImageLightbox()">✕</button>
+    </div>
+    <div class="lightbox-stage" id="lightbox-stage"></div>
+    <div class="lightbox-thumbs" id="lightbox-thumbs"></div>
+  </div>
 </body>
 </html>
