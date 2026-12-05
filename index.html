@@ -8,8 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FORMA" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
   <link rel="manifest" href="/manifest.json" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-180x180.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-180x180.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -774,7 +775,6 @@
     // KONFIGURASI SUPABASE TERTANAM (PUBLIK UNTUK SEMUA PENGUNJUNG)
     // =========================================================================
     const DEFAULT_SUPABASE_URL = "https://bwtgjckjnvazdufphknd.supabase.co";
-    // Tempel Anon Public Key Supabase Anda di baris bawah ini sebelum upload ke GitHub:
     const DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_0PNDXnql8wd7ZGL_BtN3_g_EKEaz7NH";
     const STORAGE_BUCKET = "furniture-images";
 
@@ -1862,7 +1862,7 @@
     function registerServiceWorker() {
       if ("serviceWorker" in navigator) {
         const swCode = `
-          const CACHE_NAME = "forma-pwa-v2";
+          const CACHE_NAME = "forma-pwa-v3";
           self.addEventListener("install", event => {
             event.waitUntil(
               caches.open(CACHE_NAME).then(cache => cache.addAll(["/"]).catch(() => {}))
