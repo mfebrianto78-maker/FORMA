@@ -681,6 +681,104 @@
       line-height: 1.45;
     }
 
+
+    .gallery-thumbs-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .gallery-thumbs-row::-webkit-scrollbar { display: none; }
+    .gallery-thumb-chip {
+      flex-shrink: 0;
+      width: 66px;
+      height: 50px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #F7F6F1;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+    .gallery-thumb-chip.active {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 2px rgba(245, 184, 0, 0.45);
+    }
+    .gallery-thumb-chip img, .gallery-thumb-chip svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .multi-upload-card {
+      background: #F7F6F1;
+      border: 1px dashed #C7C3B6;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .multi-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .multi-preview-item {
+      position: relative;
+      aspect-ratio: 4/3;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #FFF;
+    }
+    .multi-preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .multi-preview-badge {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      background: rgba(15, 29, 54, 0.85);
+      color: #FFF;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .multi-preview-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(220, 38, 38, 0.9);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sketch-badge-tag {
+      display: inline-block;
+      background: var(--navy);
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
     .toast {
       position: fixed;
       top: 18px;
@@ -964,9 +1062,14 @@
           <label class="form-label">Deskripsi Singkat</label>
           <input type="text" id="admin-new-desc" class="form-control" placeholder="Deskripsi material & fungsi furnitur...">
         </div>
-        <div class="form-group">
-          <label class="form-label">Foto / Gambar Koleksi (Opsional)</label>
-          <input type="file" id="admin-new-photo" accept="image/*" class="form-control" style="padding-top: 9px;">
+        <div class="multi-upload-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <label class="form-label" style="margin:0;">Galeri Foto Koleksi (Bisa Lebih dari 1 Gambar)</label>
+            <span style="font-size:10.5px; font-weight:700; color:var(--gold-text); background:var(--gold-soft); padding:2px 8px; border-radius:999px;">Multi-Foto</span>
+          </div>
+          <p class="section-subtitle" style="margin:0 0 8px 0; font-size:11px;">Pilih beberapa foto sekaligus (tampak depan, detail sudut, material). Sketsa ukuran teknis otomatis disertakan saat publikasi.</p>
+          <input type="file" id="admin-new-photos" accept="image/*" multiple class="form-control" style="padding-top: 9px; background:#FFF;" onchange="handleAdminMultiPhotos(event)">
+          <div id="admin-multi-preview" class="multi-preview-grid"></div>
         </div>
         <button type="button" class="btn-primary" onclick="addAdminProduct()">Publikasikan ke Galeri Utama</button>
       </div>
@@ -1015,7 +1118,8 @@
         <h3 class="sheet-title" id="modal-prod-title">Detail Furnitur</h3>
         <button type="button" class="close-sheet" onclick="closeModal('product-modal')">✕</button>
       </div>
-      <div id="modal-prod-svg" class="card-thumb" style="aspect-ratio: 16/9;"></div>
+      <div id="modal-prod-svg" class="card-thumb" style="aspect-ratio: 16/9; margin-bottom: 8px;"></div>
+      <div id="modal-gallery-thumbs" class="gallery-thumbs-row"></div>
       <p id="modal-prod-desc" class="section-subtitle" style="margin-bottom: 12px;"></p>
 
       <div class="dim-grid-3" style="margin-bottom: 12px;">
@@ -1281,13 +1385,145 @@
       switchTab('view-admin', adminBtn);
     }
 
+
+    let pendingAdminPhotos = [];
+    let modalGallerySlides = [];
+
+    function buildDimensionSketchSvg(title, category, p, l, t, price) {
+      const safeTitle = (title || 'Furnitur Custom').replace(/[<>&"]/g, '');
+      const estText = formatIDR(price * cityMultiplier * globalAdminMultiplier);
+      return `
+        <svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;background:#FFFFFF;border-radius:10px;">
+          <rect x="6" y="6" width="308" height="178" rx="8" fill="#FAF9F5" stroke="#0F1D36" stroke-width="1.5"/>
+          <text x="16" y="23" fill="#0F1D36" font-size="10" font-weight="800">SKETSA TEKNIS & DIMENSI — ${category}</text>
+          <text x="304" y="23" fill="#946B00" font-size="9.5" font-weight="800" text-anchor="end">${estText}</text>
+          <line x1="16" y1="30" x2="304" y2="30" stroke="#E6E4DC" stroke-width="1.2"/>
+
+          <!-- Tampak Depan / Perspektif Garis Teknis -->
+          <rect x="78" y="54" width="116" height="68" rx="4" fill="#FFF5D6" stroke="#0F1D36" stroke-width="2"/>
+          <line x1="136" y1="54" x2="136" y2="122" stroke="#0F1D36" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <line x1="88" y1="122" x2="88" y2="144" stroke="#0F1D36" stroke-width="2.5"/>
+          <line x1="184" y1="122" x2="184" y2="144" stroke="#0F1D36" stroke-width="2.5"/>
+
+          <!-- Garis Dimensi Panjang (P) -->
+          <line x1="78" y1="44" x2="194" y2="44" stroke="#DC2626" stroke-width="1.2"/>
+          <line x1="78" y1="40" x2="78" y2="48" stroke="#DC2626" stroke-width="1.2"/>
+          <line x1="194" y1="40" x2="194" y2="48" stroke="#DC2626" stroke-width="1.2"/>
+          <rect x="106" y="34" width="60" height="14" rx="4" fill="#DC2626"/>
+          <text x="136" y="44" fill="#FFF" font-size="8.5" font-weight="800" text-anchor="middle">P: ${p} cm</text>
+
+          <!-- Garis Dimensi Tinggi (T) -->
+          <line x1="208" y1="54" x2="208" y2="144" stroke="#0F1D36" stroke-width="1.2"/>
+          <line x1="204" y1="54" x2="212" y2="54" stroke="#0F1D36" stroke-width="1.2"/>
+          <line x1="204" y1="144" x2="212" y2="144" stroke="#0F1D36" stroke-width="1.2"/>
+          <rect x="216" y="90" width="62" height="15" rx="4" fill="#0F1D36"/>
+          <text x="247" y="100" fill="#F5B800" font-size="8.5" font-weight="800" text-anchor="middle">T: ${t} cm</text>
+
+          <!-- Garis Dimensi Lebar (L) -->
+          <line x1="78" y1="154" x2="194" y2="154" stroke="#16A34A" stroke-width="1.2"/>
+          <rect x="106" y="147" width="60" height="14" rx="4" fill="#16A34A"/>
+          <text x="136" y="157" fill="#FFF" font-size="8.5" font-weight="800" text-anchor="middle">L: ${l} cm</text>
+
+          <text x="16" y="175" fill="#6B7280" font-size="8.5" font-weight="700">${safeTitle} • Ukuran Lengkap: ${p} × ${l} × ${t} cm</text>
+        </svg>
+      `;
+    }
+
+    function handleAdminMultiPhotos(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          pendingAdminPhotos.push({
+            name: file.name,
+            dataUrl: evt.target.result
+          });
+          renderAdminMultiPreview();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function renderAdminMultiPreview() {
+      const wrap = document.getElementById('admin-multi-preview');
+      if (!wrap) return;
+      if (!pendingAdminPhotos.length) {
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = pendingAdminPhotos.map((ph, idx) => `
+        <div class="multi-preview-item">
+          <img src="${ph.dataUrl}" alt="${ph.name}">
+          <span class="multi-preview-badge">Foto ${idx + 1}</span>
+          <button type="button" class="multi-preview-remove" onclick="removePendingAdminPhoto(${idx})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removePendingAdminPhoto(idx) {
+      pendingAdminPhotos.splice(idx, 1);
+      renderAdminMultiPreview();
+    }
+
+    function selectModalGallerySlide(index) {
+      const slide = modalGallerySlides[index];
+      if (!slide) return;
+      document.getElementById('modal-prod-svg').innerHTML = slide.content;
+      document.querySelectorAll('.gallery-thumb-chip').forEach((chip, i) => {
+        chip.classList.toggle('active', i === index);
+      });
+    }
+
     function openProductModal(id) {
       selectedProduct = products.find(p => p.id === id);
       if (!selectedProduct) return;
 
       document.getElementById('modal-prod-title').textContent = selectedProduct.title;
-      document.getElementById('modal-prod-svg').innerHTML = selectedProduct.svg;
       document.getElementById('modal-prod-desc').textContent = selectedProduct.desc;
+
+      const sketchHtml = buildDimensionSketchSvg(
+        selectedProduct.title,
+        selectedProduct.category,
+        selectedProduct.p,
+        selectedProduct.l,
+        selectedProduct.t,
+        selectedProduct.basePrice
+      );
+
+      if (Array.isArray(selectedProduct.images) && selectedProduct.images.length > 0) {
+        modalGallerySlides = [
+          ...selectedProduct.images.map((imgUrl, idx) => ({
+            label: `Foto ${idx + 1}`,
+            content: `<img src="${imgUrl}" alt="${selectedProduct.title} ${idx + 1}" style="width:100%;height:100%;object-fit:contain;border-radius:10px;">`
+          })),
+          {
+            label: 'Sketsa Ukuran',
+            content: sketchHtml
+          }
+        ];
+      } else {
+        modalGallerySlides = [
+          {
+            label: 'Desain Utama',
+            content: selectedProduct.svg
+          },
+          {
+            label: 'Sketsa Ukuran',
+            content: sketchHtml
+          }
+        ];
+      }
+
+      document.getElementById('modal-prod-svg').innerHTML = modalGallerySlides[0].content;
+      const thumbsWrap = document.getElementById('modal-gallery-thumbs');
+      thumbsWrap.innerHTML = modalGallerySlides.map((sl, idx) => `
+        <div class="gallery-thumb-chip ${idx === 0 ? 'active' : ''}" onclick="selectModalGallerySlide(${idx})" title="${sl.label}">
+          ${sl.content}
+        </div>
+      `).join('');
       document.getElementById('modal-p').value = selectedProduct.p;
       document.getElementById('modal-l').value = selectedProduct.l;
       document.getElementById('modal-t').value = selectedProduct.t;
@@ -1491,55 +1727,45 @@
       const t = parseFloat(document.getElementById('admin-new-t').value) || 75;
       const basePrice = parseFloat(document.getElementById('admin-new-price').value) || 1500000;
       const desc = document.getElementById('admin-new-desc').value.trim() || 'Koleksi furnitur custom produksi workshop FORMA.';
-      const fileInput = document.getElementById('admin-new-photo');
 
       if (!title) {
         showToast('Isi nama koleksi terlebih dahulu');
         return;
       }
 
-      const saveItem = (imageDataUrl) => {
-        const newId = 'custom_' + Date.now();
-        const thumbContent = imageDataUrl
-          ? `<img src="${imageDataUrl}" alt="${title}" style="width:100%; height:100%; object-fit:cover; border-radius:10px;">`
-          : `<svg viewBox="0 0 220 140"><rect x="38" y="36" width="144" height="12" rx="4" fill="#8B5A2B"/><rect x="48" y="48" width="8" height="62" rx="2" fill="#0F1D36"/><rect x="164" y="48" width="8" height="62" rx="2" fill="#0F1D36"/><rect x="55" y="116" width="110" height="14" rx="7" fill="#0F1D36"/><text x="110" y="126" fill="#FFF" font-size="8" font-weight="700" text-anchor="middle">${p} × ${l} × ${t} cm</text></svg>`;
+      const newId = 'custom_' + Date.now();
+      const photoUrls = pendingAdminPhotos.map(item => item.dataUrl);
+      const thumbContent = photoUrls.length > 0
+        ? `<img src="${photoUrls[0]}" alt="${title}" style="width:100%; height:100%; object-fit:cover; border-radius:10px;">`
+        : buildDimensionSketchSvg(title, category, p, l, t, basePrice);
 
-        const newProd = {
-          id: newId,
-          category,
-          title,
-          desc,
-          p,
-          l,
-          t,
-          basePrice,
-          isCustom: true,
-          svg: thumbContent
-        };
-
-        products.push(newProd);
-        const onlyCustom = products.filter(item => item.isCustom);
-        localStorage.setItem('forma_custom_products', JSON.stringify(onlyCustom));
-
-        document.getElementById('admin-new-title').value = '';
-        document.getElementById('admin-new-desc').value = '';
-        fileInput.value = '';
-
-        renderGallery();
-        renderAdminProductList();
-      renderAdminEmailList();
-        showToast('Koleksi baru tampil di Galeri Utama');
+      const newProd = {
+        id: newId,
+        category,
+        title,
+        desc,
+        p,
+        l,
+        t,
+        basePrice,
+        isCustom: true,
+        images: photoUrls,
+        svg: thumbContent
       };
 
-      if (fileInput.files && fileInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          saveItem(evt.target.result);
-        };
-        reader.readAsDataURL(fileInput.files[0]);
-      } else {
-        saveItem(null);
-      }
+      products.push(newProd);
+      const onlyCustom = products.filter(item => item.isCustom);
+      localStorage.setItem('forma_custom_products', JSON.stringify(onlyCustom));
+
+      document.getElementById('admin-new-title').value = '';
+      document.getElementById('admin-new-desc').value = '';
+      pendingAdminPhotos = [];
+      renderAdminMultiPreview();
+
+      renderGallery();
+      renderAdminProductList();
+      renderAdminEmailList();
+      showToast('Koleksi & sketsa ukuran dipublikasikan');
     }
 
     function renderAdminProductList() {
